@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tema "Gym nocturno": los mismos nombres que en values/colors.xml. -->
+<resources>
+    <color name="fondo_arriba">#111315</color>
+    <color name="fondo_abajo">#111315</color>
+    <color name="superficie">#1D2023</color>
+    <color name="tinta">#F2F4F0</color>
+    <color name="tinta_suave">#A9B0AC</color>
+    <color name="cian">#8CA832</color>
+    <color name="cian_profundo">#C8F031</color>
+    <color name="sobre_principal">#1B2203</color>
+    <color name="pista">#2D3236</color>
+    <color name="nav">#181B1D</color>
+    <color name="nav_activo">#333B18</color>
+    <color name="peso_desde">#282C30</color>
+    <color name="peso_hasta">#282C30</color>
+    <color name="peso_linea">#C8F031</color>
+    <color name="peso_pista">#38FFFFFF</color>
+    <color name="sobre_peso">#F2F4F0</color>
+    <color name="sobre_peso_suave">#C3C9C5</color>
+    <color name="franja">#33000000</color>
+    <color name="borde">#6B7378</color>
+    <color name="ejemplo">#8B9490</color>
+    <color name="error">#FF9C8F</color>
+    <color name="imc_bajo">#6BB9E6</color>
+    <color name="imc_saludable">#3CC7A4</color>
+    <color name="imc_sobrepeso">#E8B04A</color>
+    <color name="imc_obesidad">#E87B64</color>
+    <color name="presion">#1FC8F031</color>
+    <color name="presion_peso">#26FFFFFF</color>
+    <color name="cuerpo">#33393D</color>
+    <color name="musculo_reposo">#454D52</color>
+    <color name="musculo_secundario">#7F9A2A</color>
+    <color name="suelo">#5B646A</color>
+    <color name="aviso">#3A4045</color>
+    <color name="sobre_aviso">#F2F4F0</color>
+    <color name="aviso_accion">#C8F031</color>
+</resources>

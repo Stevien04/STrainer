@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/nav_activo" />
+    <!-- La mitad del alto de la tarjeta (80dp): el borde derecho queda en media luna -->
+    <corners android:topLeftRadius="28dp" android:bottomLeftRadius="28dp" android:topRightRadius="40dp" android:bottomRightRadius="40dp" />
+</shape>

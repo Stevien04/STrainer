@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:paddingBottom="16dp"
+    android:scrollbars="none">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="16dp">
+
+        <LinearLayout style="@style/Fila" android:layout_marginStart="-8dp" android:layout_marginTop="8dp">
+            <ImageButton android:id="@+id/volver" android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/volver" android:src="@drawable/ic_volver" />
+            <TextView style="@style/Texto.Titulo" android:layout_marginStart="4dp" android:accessibilityHeading="true" android:text="@string/configuracion" android:textSize="22sp" />
+        </LinearLayout>
+
+        <TextView style="@style/Texto.Etiqueta" android:layout_marginStart="8dp" android:layout_marginTop="16dp" android:text="@string/colores_app" />
+
+        <LinearLayout android:id="@+id/tema_celeste" style="@style/Fila" android:layout_marginTop="12dp" android:background="@drawable/fondo_opcion" android:clickable="true" android:focusable="true" android:padding="16dp" android:stateListAnimator="@animator/pulsar">
+            <ImageView android:layout_width="64dp" android:layout_height="64dp" android:importantForAccessibility="no" android:src="@drawable/muestra_celeste" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_weight="1" android:orientation="vertical">
+                <TextView style="@style/Texto.Medio" android:text="@string/tema_celeste" android:textSize="16sp" />
+                <TextView style="@style/Texto.Suave" android:layout_marginTop="2dp" android:text="@string/tema_celeste_detalle" />
+            </LinearLayout>
+            <TextView android:id="@+id/celeste_en_uso" style="@style/Texto.Medio" android:layout_marginStart="12dp" android:text="@string/en_uso" android:textColor="@color/cian_profundo" android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/tema_nocturno" style="@style/Fila" android:layout_marginTop="12dp" android:background="@drawable/fondo_opcion" android:clickable="true" android:focusable="true" android:padding="16dp" android:stateListAnimator="@animator/pulsar">
+            <ImageView android:layout_width="64dp" android:layout_height="64dp" android:importantForAccessibility="no" android:src="@drawable/muestra_nocturno" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_weight="1" android:orientation="vertical">
+                <TextView style="@style/Texto.Medio" android:text="@string/tema_nocturno" android:textSize="16sp" />
+                <TextView style="@style/Texto.Suave" android:layout_marginTop="2dp" android:text="@string/tema_nocturno_detalle" />
+            </LinearLayout>
+            <TextView android:id="@+id/nocturno_en_uso" style="@style/Texto.Medio" android:layout_marginStart="12dp" android:text="@string/en_uso" android:textColor="@color/cian_profundo" android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

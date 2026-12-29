@@ -1,0 +1,8 @@
+plugins { id 'java-library' }
+
+tasks.withType(JavaCompile).configureEach { options.release = 17; options.encoding = 'UTF-8' }
+
+dependencies {
+    api project(':domain')
+    testImplementation 'junit:junit:4.13.2'
+}

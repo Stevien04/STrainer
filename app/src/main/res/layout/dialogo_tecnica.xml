@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:scrollbars="none">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="24dp" android:paddingTop="4dp">
+        <TextView android:id="@+id/tecnica_tipo" style="@style/Texto.Suave" />
+        <FrameLayout android:id="@+id/fotos" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:visibility="gone">
+            <com.google.android.material.imageview.ShapeableImageView android:id="@+id/foto_inicio" android:layout_width="match_parent" android:layout_height="wrap_content" android:adjustViewBounds="true" android:scaleType="fitCenter" app:shapeAppearance="@style/Foto" />
+            <com.google.android.material.imageview.ShapeableImageView android:id="@+id/foto_final" android:layout_width="match_parent" android:layout_height="wrap_content" android:adjustViewBounds="true" android:importantForAccessibility="no" android:scaleType="fitCenter" app:shapeAppearance="@style/Foto" />
+        </FrameLayout>
+        <LinearLayout android:id="@+id/gif_caja" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="vertical" android:visibility="gone">
+            <com.google.android.material.imageview.ShapeableImageView android:id="@+id/gif" android:layout_width="match_parent" android:layout_height="200dp" android:background="#000080" android:scaleType="fitCenter" app:shapeAppearance="@style/Foto" />
+            <TextView android:id="@+id/gif_credito" style="@style/Texto.Suave" android:layout_marginTop="4dp" android:textSize="11sp" />
+        </LinearLayout>
+        <com.apkgym.app.SimulacionView android:id="@+id/simulacion" android:layout_width="match_parent" android:layout_height="180dp" android:layout_marginTop="12dp" android:background="@drawable/fondo_consejo" android:visibility="gone" />
+        <LinearLayout android:id="@+id/guia" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@drawable/fondo_peso" android:orientation="vertical" android:padding="16dp" android:visibility="gone">
+            <TextView android:id="@+id/guia_titulo" style="@style/Texto.SobrePeso" android:textSize="13sp" />
+            <TextView android:id="@+id/guia_distancia" style="@style/Texto.SobrePeso.Valor" android:layout_marginTop="6dp" android:textSize="18sp" />
+            <TextView android:id="@+id/guia_ritmo" style="@style/Texto.SobrePeso" android:layout_marginTop="4dp" android:fontFeatureSettings="tnum" android:textSize="15sp" />
+            <TextView android:id="@+id/guia_tiempo" style="@style/Texto.SobrePeso" android:layout_marginTop="2dp" android:fontFeatureSettings="tnum" android:textSize="15sp" />
+            <TextView android:id="@+id/guia_nota" style="@style/Texto.SobrePeso" android:layout_marginTop="10dp" android:alpha="0.85" android:textSize="13sp" />
+        </LinearLayout>
+        <com.apkgym.app.MapaMusculosView android:id="@+id/mapa" android:layout_width="match_parent" android:layout_height="240dp" android:layout_marginTop="12dp" android:importantForAccessibility="yes" />
+        <TextView android:id="@+id/tecnica_principal" style="@style/Texto" android:layout_width="match_parent" android:layout_marginTop="12dp" android:drawablePadding="10dp" android:drawableStart="@drawable/punto_principal" android:gravity="center_vertical" />
+        <TextView android:id="@+id/tecnica_secundario" style="@style/Texto" android:layout_width="match_parent" android:layout_marginTop="6dp" android:drawablePadding="10dp" android:drawableStart="@drawable/punto_secundario" android:gravity="center_vertical" />
+        <TextView style="@style/Texto.Etiqueta" android:layout_marginTop="18dp" android:accessibilityHeading="true" android:text="@string/como_hacerlo" />
+        <LinearLayout android:id="@+id/tecnica_pasos" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+        <TextView android:id="@+id/tecnica_consejo" style="@style/Texto" android:layout_width="match_parent" android:layout_marginTop="14dp" android:background="@drawable/fondo_consejo" android:padding="14dp" />
+    </LinearLayout>
+</ScrollView>

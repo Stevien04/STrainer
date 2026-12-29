@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Tema.Gym" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/cian_profundo</item>
+        <item name="colorOnPrimary">@color/sobre_principal</item>
+        <item name="colorSecondaryContainer">@color/nav_activo</item>
+        <item name="colorOnSecondaryContainer">@color/tinta</item>
+        <item name="colorSurface">@color/superficie</item>
+        <item name="colorSurfaceContainerHigh">@color/superficie</item>
+        <item name="colorOnSurface">@color/tinta</item>
+        <item name="colorOnSurfaceVariant">@color/tinta_suave</item>
+        <!-- En oscuro, Material teñiría de lima las ventanas y se perdería la opción elegida. -->
+        <item name="elevationOverlayEnabled">@bool/tema_claro</item>
+        <item name="colorSurfaceInverse">@color/aviso</item>
+        <item name="colorOnSurfaceInverse">@color/sobre_aviso</item>
+        <item name="colorPrimaryInverse">@color/aviso_accion</item>
+        <item name="colorOutline">@color/borde</item>
+        <item name="colorError">@color/error</item>
+        <item name="android:windowBackground">@drawable/fondo_app</item>
+        <item name="android:textColor">@color/tinta</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">@bool/tema_claro</item>
+    </style>
+
+    <style name="Tarjeta">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingHorizontal">20dp</item>
+        <item name="android:paddingTop">20dp</item>
+        <item name="android:paddingBottom">20dp</item>
+        <item name="android:background">@drawable/fondo_tarjeta</item>
+    </style>
+    <!-- Toda la superficie es pulsable -->
+    <style name="Tarjeta.Pulsable">
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:stateListAnimator">@animator/pulsar</item>
+    </style>
+
+    <style name="Texto">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/tinta</item>
+    </style>
+    <style name="Texto.Suave"><item name="android:textColor">@color/tinta_suave</item></style>
+    <style name="Texto.Medio"><item name="android:fontFamily">sans-serif-medium</item></style>
+    <style name="Texto.Titulo" parent="Texto.Medio"><item name="android:textSize">24sp</item></style>
+    <style name="Texto.Etiqueta" parent="Texto.Medio"><item name="android:textColor">@color/tinta_suave</item></style>
+    <style name="Texto.SobrePeso"><item name="android:textColor">@color/sobre_peso_suave</item></style>
+    <style name="Texto.SobrePeso.Valor">
+        <item name="android:textColor">@color/sobre_peso</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <style name="Fila">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+    </style>
+    <!-- Ocupa el espacio libre y empuja lo siguiente a la derecha -->
+    <style name="Hueco">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:layout_weight">1</item>
+    </style>
+    <style name="Dato" parent="Fila">
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+    </style>
+
+    <style name="Miniatura"><item name="cornerFamily">rounded</item><item name="cornerSize">14dp</item></style>
+    <style name="Foto"><item name="cornerFamily">rounded</item><item name="cornerSize">16dp</item></style>
+
+    <style name="Dia" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:paddingEnd">0dp</item>
+    </style>
+    <style name="Medida" parent="Dia" />
+
+    <style name="Campo" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="shapeAppearance">@style/Forma16</item>
+        <item name="placeholderTextColor">@color/ejemplo</item>
+    </style>
+    <style name="Forma16" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+</resources>

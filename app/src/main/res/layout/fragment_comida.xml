@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:paddingBottom="16dp"
+    android:scrollbars="none">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="16dp">
+        <TextView style="@style/Texto.Titulo" android:layout_marginStart="4dp" android:layout_marginTop="20dp" android:accessibilityHeading="true" android:text="@string/comida" android:textSize="30sp" />
+        <TextView android:id="@+id/comida_fecha" style="@style/Texto.Suave" android:layout_marginStart="4dp" />
+
+        <!-- Meta del día: toda la tarjeta abre el ajuste -->
+        <LinearLayout android:id="@+id/tarjeta_meta" style="@style/Tarjeta.Pulsable" android:layout_marginTop="16dp" android:background="@drawable/fondo_peso">
+            <LinearLayout android:id="@+id/meta_vacia" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <TextView style="@style/Texto.SobrePeso" android:text="@string/tu_meta_diaria" android:textSize="13sp" />
+                <TextView android:id="@+id/meta_vacia_titulo" style="@style/Texto.SobrePeso.Valor" android:layout_marginTop="2dp" android:textSize="22sp" />
+                <TextView android:id="@+id/meta_vacia_detalle" style="@style/Texto.SobrePeso" android:layout_marginTop="4dp" android:textSize="14sp" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/meta_datos" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView style="@style/Texto.SobrePeso" android:text="@string/hoy_llevas" android:textSize="13sp" />
+                <LinearLayout style="@style/Fila" android:layout_marginTop="2dp" android:gravity="bottom">
+                    <TextView android:id="@+id/kcal_comidas" style="@style/Texto.SobrePeso.Valor" android:fontFeatureSettings="tnum" android:textSize="36sp" />
+                    <TextView android:id="@+id/kcal_meta" style="@style/Texto.SobrePeso" android:layout_marginStart="6dp" android:layout_marginBottom="6dp" android:fontFeatureSettings="tnum" android:textSize="15sp" />
+                </LinearLayout>
+                <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/kcal_barra" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:max="1000" app:indicatorColor="@color/sobre_peso" app:trackColor="@color/peso_pista" app:trackCornerRadius="4dp" app:trackThickness="8dp" />
+                <TextView android:id="@+id/kcal_resta" style="@style/Texto.SobrePeso" android:layout_marginTop="8dp" android:fontFeatureSettings="tnum" android:textSize="14sp" />
+                <TextView android:id="@+id/kcal_rango" style="@style/Texto.SobrePeso" android:layout_marginTop="2dp" android:fontFeatureSettings="tnum" android:textSize="13sp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:baselineAligned="false" android:orientation="horizontal">
+                    <include android:id="@+id/macro_proteina" layout="@layout/macro" />
+                    <include android:id="@+id/macro_carbos" layout="@layout/macro" />
+                    <include android:id="@+id/macro_grasa" layout="@layout/macro" />
+                </LinearLayout>
+                <TextView android:id="@+id/meta_origen" style="@style/Texto.SobrePeso" android:layout_marginTop="16dp" android:alpha="0.85" android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Agua -->
+        <LinearLayout android:id="@+id/tarjeta_agua" style="@style/Tarjeta">
+            <TextView style="@style/Texto.Etiqueta" android:accessibilityHeading="true" android:text="@string/agua_dia" />
+            <TextView android:id="@+id/agua_total" style="@style/Texto.Titulo" android:layout_marginTop="2dp" android:fontFeatureSettings="tnum" android:textSize="32sp" />
+            <TextView android:id="@+id/agua_vasos" style="@style/Texto.Suave" android:fontFeatureSettings="tnum" />
+        </LinearLayout>
+
+        <!-- Desayuno, almuerzo, cena y snacks -->
+        <LinearLayout android:id="@+id/comidas" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+
+        <TextView style="@style/Texto.Suave" android:layout_marginHorizontal="8dp" android:layout_marginTop="16dp" android:text="@string/valores_aproximados" android:textSize="12sp" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

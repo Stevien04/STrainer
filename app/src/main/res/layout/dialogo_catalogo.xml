@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="8dp">
+    <com.google.android.material.textfield.TextInputLayout android:id="@+id/campo_buscar" style="@style/Campo" android:layout_marginHorizontal="24dp" android:hint="@string/buscar_ejercicio" app:endIconMode="clear_text" app:startIconDrawable="@drawable/ic_buscar">
+        <com.google.android.material.textfield.TextInputEditText android:id="@+id/buscar" android:layout_width="match_parent" android:layout_height="wrap_content" android:imeOptions="actionSearch" android:importantForAutofill="no" android:inputType="text" android:maxLength="40" />
+    </com.google.android.material.textfield.TextInputLayout>
+    <HorizontalScrollView android:id="@+id/grupos_barra" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:clipToPadding="false" android:paddingHorizontal="24dp" android:scrollbars="none">
+        <com.google.android.material.chip.ChipGroup android:id="@+id/grupos" android:layout_width="wrap_content" android:layout_height="wrap_content" app:selectionRequired="true" app:singleLine="true" app:singleSelection="true" />
+    </HorizontalScrollView>
+    <androidx.core.widget.NestedScrollView android:id="@+id/catalogo_scroll" android:layout_width="match_parent" android:layout_height="360dp" android:layout_marginTop="4dp" android:scrollbars="none">
+        <LinearLayout android:id="@+id/lista_catalogo" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="4dp" />
+    </androidx.core.widget.NestedScrollView>
+    <TextView android:id="@+id/sin_resultados" style="@style/Texto.Suave" android:layout_marginHorizontal="24dp" android:layout_marginTop="12dp" android:text="@string/sin_resultados" android:visibility="gone" />
+</LinearLayout>

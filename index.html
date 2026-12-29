@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d3f1f8">
+<title>Inicio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:wdth,wght@100..125,400..700&display=swap">
+<style>
+:root {
+  /* Color */
+  --bg-top: #d3f1f8;
+  --bg-bottom: #eef9fc;
+  --surface: #ffffff;
+  --surface-pressed: #f1fafc;
+  --lead-from: #06495a;
+  --lead-to: #0a7c96;
+  --lead-line: #a5ebf8;
+  --lead-track: rgb(255 255 255 / 0.22);
+  --ink: #06303b;
+  --ink-soft: #41646e;
+  --on-lead: #ffffff;
+  --on-lead-soft: #eefafd;
+  --cyan: #12a9c9;
+  --cyan-deep: #06667c;
+  --track: #dbeff4;
+  --nav: #e2f5fa;
+  --nav-active: #a9e4f2;
+
+  /* Movimiento */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --press: 160ms;
+  --enter: 280ms;
+  --draw: 600ms;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: #b9dfe9;
+  color: var(--ink);
+  font-family: "Roboto Flex", Roboto, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+svg { display: block; }
+
+/* Marco */
+.phone {
+  width: 100%;
+  max-width: 412px;
+  height: min(892px, 100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 44px;
+  background: linear-gradient(var(--bg-top), var(--bg-bottom) 70%);
+  box-shadow: 0 0 0 8px #0a2a33, 0 24px 56px -12px rgb(6 48 59 / 0.45);
+}
+
+.status {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 28px 4px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.screen {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 12px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.screen::-webkit-scrollbar { display: none; }
+.screen > * { flex: none; }
+
+/* Encabezado */
+.header { padding: 0 8px 4px; }
+.header h1 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em; }
+.header p { color: var(--ink-soft); }
+
+/* Tarjetas: toda la superficie es el enlace */
+.card {
+  --pad: 20px;
+  display: block;
+  padding: var(--pad);
+  border-radius: 28px;
+  background: var(--surface);
+  touch-action: manipulation;
+  user-select: none;
+  transition: transform var(--press) var(--ease-out), background-color var(--press) ease;
+}
+.card:active { transform: scale(0.98); background: var(--surface-pressed); }
+.card h2 { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ink-soft); }
+
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+
+/* Peso */
+.card.weight {
+  --chart: var(--lead-line);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--lead-from), var(--lead-to));
+  color: var(--on-lead);
+}
+.weight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--press) ease;
+}
+.weight:active::after { opacity: 0.08; }
+.weight h2, .weight .soft { color: var(--on-lead-soft); }
+.weight .value {
+  font-size: 64px;
+  line-height: 72px;
+  font-weight: 600;
+  font-stretch: 118%;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.weight .value span { margin-left: 6px; font-size: 20px; font-weight: 500; font-stretch: 100%; letter-spacing: 0; }
+.trend { text-align: right; white-space: nowrap; }
+.trend b {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.trend svg { width: 18px; height: 18px; fill: none; stroke: var(--lead-line); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.trend .up svg { transform: scaleY(-1); }
+
+/* Gráfica y días: de borde a borde, en 7 columnas iguales */
+.chart { margin: 4px calc(var(--pad) * -1) 0; }
+.spark { width: 100%; height: auto; }
+.spark .line { fill: none; stroke: var(--lead-line); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.spark .today { fill: #fff; }
+.spark .halo { fill: #fff; fill-opacity: 0.24; transform-box: fill-box; transform-origin: center; }
+.spark text { fill: #fff; font-size: 14px; font-weight: 600; text-anchor: middle; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 12px; line-height: 16px; color: var(--on-lead-soft); }
+.days :last-child { font-weight: 700; color: #fff; }
+
+.goal-row { margin-top: 16px; }
+.goal { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bar { position: relative; height: 6px; margin: 12px 0 10px; }
+.bar .rail { height: 100%; border-radius: 3px; background: var(--lead-track); overflow: hidden; }
+.bar .fill { display: block; height: 100%; border-radius: 3px; background: var(--lead-line); }
+.bar .marker { position: absolute; top: 0; left: 0; height: 100%; }
+.bar .marker::after { content: ""; position: absolute; top: -4px; right: -7px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+.ends { font-size: 12px; line-height: 16px; }
+
+/* Entrenamiento */
+.title { margin-top: 4px; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em; }
+.soft { color: var(--ink-soft); }
+.state { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; white-space: nowrap; }
+.dot { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--cyan-deep); }
+.done .dot { background: var(--cyan-deep); }
+
+/* Comida y agua */
+.meals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 20px; padding: 0; list-style: none; }
+.meals b { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+.meals span { display: block; font-size: 13px; color: var(--ink-soft); }
+.water b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.glasses { display: flex; gap: 4px; margin-top: 8px; }
+.glasses i { flex: 1; height: 8px; border-radius: 4px; background: var(--track); }
+.glasses .full { background: var(--cyan); }
+
+/* Navegación */
+.nav {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 12px 8px max(16px, env(safe-area-inset-bottom));
+  background: var(--nav);
+}
+.nav a {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  touch-action: manipulation;
+  user-select: none;
+}
+.nav svg {
+  width: 64px;
+  height: 32px;
+  padding: 4px 20px;
+  border-radius: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--press) var(--ease-out);
+}
+.nav a:active svg { transform: scale(0.95); }
+.nav [aria-current] { color: var(--ink); font-weight: 700; }
+.nav [aria-current] svg { background: var(--nav-active); }
+
+:focus-visible { outline: 3px solid var(--cyan-deep); outline-offset: 2px; }
+.nav a:focus-visible { outline-offset: -2px; border-radius: 16px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .card:not(.weight):hover { background: var(--surface-pressed); }
+  .weight:hover::after { opacity: 0.05; }
+  .weight:active::after { opacity: 0.08; }
+  .nav a:hover { color: var(--ink); }
+}
+
+/* Entrada, una vez al abrir. La tarjeta de peso no se mueve: se dibujan sus datos.
+   "backwards" libera transform al terminar, para que la pulsación funcione. */
+.intro .header     { animation: fade 200ms var(--ease-out) backwards; }
+.intro .training   { --rise: 12px; animation: rise var(--enter) var(--ease-out) 60ms backwards; }
+.intro .food       { --rise: 8px;  animation: rise var(--enter) var(--ease-out) 110ms backwards; }
+.intro .spark .line { animation: wipe var(--draw) var(--ease-in-out) backwards; }
+.intro .spark .area { animation: fade 320ms var(--ease-out) 280ms backwards; }
+.intro .spark .last { animation: fade 160ms var(--ease-out) 440ms backwards; }
+.intro .spark .halo { animation: halo 400ms var(--ease-out) 480ms backwards; }
+.intro .fill, .intro .marker { animation: fill var(--draw) var(--ease-in-out) backwards; }
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(var(--rise)); } }
+@keyframes wipe { from { clip-path: inset(-6px 100% -6px 0); } to { clip-path: inset(-6px -6px -6px 0); } }
+@keyframes halo { from { opacity: 0; transform: scale(0.5); } }
+@keyframes fill { from { transform: translateX(-100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro .training, .intro .food, .intro .spark :is(.line, .area, .last, .halo), .intro .fill, .intro .marker { animation: fade 200ms ease backwards; }
+  .card:active, .nav a:active svg { transform: none; }
+}
+
+/* Ajuste al alto disponible */
+@media (min-height: 880px) {
+  .screen { padding-bottom: 12px; }
+  .card { --pad: 24px; }
+}
+@media (max-height: 760px) {
+  .screen { gap: 8px; }
+  .card { padding-block: 14px; }
+  .weight .value { font-size: 56px; line-height: 56px; }
+  .goal-row { margin-top: 8px; }
+  .meals { margin: 8px 0 12px; }
+}
+
+/* En un teléfono real el marco desaparece */
+@media (max-width: 480px) {
+  body { display: block; padding: 0; background: var(--bg-top); }
+  .phone { max-width: none; height: 100dvh; border-radius: 0; box-shadow: none; }
+  .status { display: none; }
+  .screen { padding-top: max(16px, env(safe-area-inset-top)); }
+}
+</style>
+<link rel="stylesheet" href="peso.css">
+</head>
+<body>
+<div class="phone">
+  <div class="status" aria-hidden="true">
+    <span id="clock"></span>
+    <svg width="24" height="12" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="19" height="10" rx="3"/><path d="M23 4.5v3" stroke-linecap="round"/><rect x="3.5" y="3.5" width="11" height="5" rx="1" fill="currentColor" stroke="none"/></svg>
+  </div>
+
+  <main class="screen intro" id="home">
+    <header class="header">
+      <h1 id="greeting"></h1>
+      <p id="date"></p>
+    </header>
+
+    <a class="card weight" href="#/peso">
+      <h2>Peso actual</h2>
+      <div class="weight-empty" id="weight-empty" hidden>
+        <p>Agrega tus datos</p>
+        <p class="soft">Tu peso, tu altura y tu peso destinado, para ver tu IMC y tu progreso.</p>
+      </div>
+      <div id="weight-full">
+      <div class="row">
+        <p class="value"><strong id="weight" style="font-weight:inherit"></strong><span>kg</span></p>
+        <p class="trend"><b id="trend"></b><span class="soft" id="trend-label"></span></p>
+      </div>
+      <div class="chart">
+        <svg class="spark" id="spark" viewBox="0 0 380 104" role="img"></svg>
+        <div class="days" id="days" aria-hidden="true"></div>
+      </div>
+      <div class="row goal-row"><span class="goal" id="goal"></span><span class="soft" id="progress"></span></div>
+      <div class="bar" aria-hidden="true"><div class="rail"><i class="fill" id="goal-fill"></i></div><i class="marker" id="goal-marker"></i></div>
+      <div class="row ends soft"><span id="goal-start"></span><span id="goal-end"></span></div>
+      </div>
+    </a>
+
+    <a class="card training" href="#/entrenamiento">
+      <div class="row"><h2>Entrenamiento de hoy</h2><span class="state" id="workout-state"></span></div>
+      <p class="title" id="workout"></p>
+      <p class="soft" id="workout-info"></p>
+    </a>
+
+    <a class="card food" href="#/comida">
+      <h2>Comida y agua</h2>
+      <ul class="meals" id="meals"></ul>
+      <div class="water">
+        <div class="row"><span class="soft">Agua</span><b id="water"></b></div>
+        <div class="glasses" id="glasses" aria-hidden="true"></div>
+      </div>
+    </a>
+  </main>
+
+  <main class="screen" id="peso" hidden>
+    <div class="topbar">
+      <a class="back" href="#/" aria-label="Volver al inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></a>
+      <h1 id="peso-title"></h1>
+    </div>
+
+    <form class="stack" id="setup" novalidate>
+      <div class="panel">
+        <label class="field" id="current-field"><span>Peso actual</span>
+          <span class="input"><input id="current" name="current" inputmode="decimal" autocomplete="off" placeholder="Ej. 87.3" aria-describedby="current-error"><em>kg</em></span>
+          <p class="error" id="current-error"></p></label>
+        <label class="field"><span>Altura en metros</span>
+          <span class="input"><input id="height" name="height" inputmode="decimal" autocomplete="off" placeholder="Ej. 1.75" aria-describedby="height-error"><em>m</em></span>
+          <p class="error" id="height-error"></p></label>
+        <label class="field"><span>Peso destinado</span>
+          <span class="input"><input id="goal-input" name="goal" inputmode="decimal" autocomplete="off" placeholder="Ej. 75" aria-describedby="goal-input-error"><em>kg</em></span>
+          <p class="error" id="goal-input-error"></p></label>
+      </div>
+      <div class="panel" id="setup-bmi" hidden></div>
+      <button class="button" type="submit">Guardar</button>
+      <button class="text-button" type="button" id="cancel">Cancelar</button>
+    </form>
+
+    <div class="stack" id="detail">
+      <section class="panel deep">
+        <dl class="summary">
+          <div><dt>Peso actual</dt><dd id="now-current"></dd></div>
+          <div><dt>Destinado</dt><dd id="now-goal"></dd></div>
+          <div><dt>Altura</dt><dd id="now-height"></dd></div>
+        </dl>
+        <button class="text-button" type="button" id="edit">Editar altura y peso destinado</button>
+      </section>
+
+      <form class="panel entry" id="entry" novalidate>
+        <h2>Registrar peso</h2>
+        <div class="pair">
+          <label class="field"><span>Peso</span><span class="input"><input name="kg" inputmode="decimal" autocomplete="off" aria-describedby="entry-error"><em>kg</em></span></label>
+          <label class="field"><span>Día</span><span class="input"><input name="date" type="date"></span></label>
+        </div>
+        <p class="error" id="entry-error" role="alert"></p>
+        <button class="button" type="submit">Guardar peso</button>
+        <p class="ok" id="entry-ok" role="status"></p>
+      </form>
+
+      <section class="panel" id="detail-bmi"></section>
+      <section class="panel" id="plan"></section>
+
+      <section class="panel light">
+        <h2>Progreso</h2>
+        <fieldset class="segments" id="period" aria-label="Ver progreso por">
+          <label><input type="radio" name="period" value="day" checked>Día</label>
+          <label><input type="radio" name="period" value="week">Semana</label>
+          <label><input type="radio" name="period" value="month">Mes</label>
+        </fieldset>
+        <p class="soft" id="history-note"></p>
+        <div class="chart">
+          <svg class="spark" id="history" viewBox="0 0 380 104" role="img"></svg>
+          <div class="days" id="history-labels" aria-hidden="true"></div>
+        </div>
+        <ul class="history" id="history-list"></ul>
+      </section>
+      <p class="note">El IMC y el ritmo recomendado son orientativos para adultos y no distinguen músculo de grasa. No sustituyen a un profesional de salud.</p>
+    </div>
+  </main>
+
+  <nav class="nav" aria-label="Principal">
+    <a href="#/" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg>Inicio</a>
+    <a href="#/rutinas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6v12M17 6v12M3.5 9v6M20.5 9v6M7 12h10"/></svg>Rutinas</a>
+    <a href="#/comida"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M5 4v4a3 3 0 0 0 6 0V4M17 20V4c-2 1-3 3.500-3 6.500V14h3"/></svg>Comida</a>
+    <a href="#/progreso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5.500-6 4 3.500L20 7M15.500 7H20v4.500"/></svg>Progreso</a>
+  </nav>
+</div>
+
+<script>
+// Datos de ejemplo: sustituir por los reales. El peso se guarda desde peso.js.
+const data = {
+  workout: { name: 'Calistenia', exercises: 6, minutes: 35, done: false },
+  meals: [
+    { name: 'Desayuno', done: true },
+    { name: 'Almuerzo', done: true },
+    { name: 'Cena', done: false },
+  ],
+  water: { glasses: 4, goal: 8 },
+};
+
+const $ = (id) => document.getElementById(id);
+const now = new Date();
+const hour = now.getHours();
+
+$('clock').textContent = now.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit', hour12: false });
+$('greeting').textContent = hour >= 5 && hour < 12 ? 'Buenos días' : hour >= 12 && hour < 20 ? 'Buenas tardes' : 'Buenas noches';
+const date = now.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
+$('date').textContent = date[0].toUpperCase() + date.slice(1);
+
+// Entrenamiento
+const { name, exercises, minutes, done } = data.workout;
+$('workout').textContent = name;
+$('workout-info').textContent = `${exercises} ejercicios · ${minutes} min`;
+$('workout-state').classList.toggle('done', done);
+$('workout-state').innerHTML = `<i class="dot"></i>${done ? 'Completado' : 'Pendiente'}`;
+
+// Comida y agua
+$('meals').innerHTML = data.meals
+  .map((m) => `<li class="${m.done ? 'done' : ''}"><b><i class="dot"></i>${m.name}</b><span>${m.done ? 'Registrado' : 'Pendiente'}</span></li>`)
+  .join('');
+$('water').textContent = `${data.water.glasses} / ${data.water.goal} vasos`;
+$('glasses').innerHTML = Array.from({ length: data.water.goal }, (_, i) => `<i class="${i < data.water.glasses ? 'full' : ''}"></i>`).join('');
+</script>
+<script src="peso.js"></script>
+</body>
+</html>

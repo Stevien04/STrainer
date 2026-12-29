@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:paddingBottom="16dp"
+    android:scrollbars="none">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="16dp">
+        <LinearLayout style="@style/Fila" android:layout_marginStart="-8dp" android:layout_marginTop="8dp">
+            <ImageButton android:id="@+id/volver" android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/volver_rutinas" android:src="@drawable/ic_volver" />
+            <TextView android:id="@+id/titulo" style="@style/Texto.Titulo" android:layout_marginStart="4dp" android:accessibilityHeading="true" android:textSize="22sp" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Tarjeta">
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/campo_nombre" style="@style/Campo" android:hint="@string/nombre_rutina" app:counterEnabled="true" app:counterMaxLength="30" app:placeholderText="@string/ejemplo_rutina_nombre">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/nombre" android:layout_width="match_parent" android:layout_height="wrap_content" android:imeOptions="actionDone" android:importantForAutofill="no" android:inputType="textCapSentences" android:maxLength="30" android:textSize="18sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView style="@style/Texto.Etiqueta" android:layout_marginTop="12dp" android:text="@string/que_dias" />
+            <com.google.android.material.button.MaterialButtonToggleGroup android:id="@+id/dias" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" app:singleSelection="false">
+                <com.google.android.material.button.MaterialButton android:id="@+id/dia_1" style="@style/Dia" android:contentDescription="@string/lunes" android:text="@string/l" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/dia_2" style="@style/Dia" android:contentDescription="@string/martes" android:text="@string/m" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/dia_3" style="@style/Dia" android:contentDescription="@string/miercoles" android:text="@string/x" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/dia_4" style="@style/Dia" android:contentDescription="@string/jueves" android:text="@string/j" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/dia_5" style="@style/Dia" android:contentDescription="@string/viernes" android:text="@string/v" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/dia_6" style="@style/Dia" android:contentDescription="@string/sabado" android:text="@string/s" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/dia_7" style="@style/Dia" android:contentDescription="@string/domingo" android:text="@string/d" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+            <TextView android:id="@+id/dias_nota" style="@style/Texto.Suave" android:layout_marginTop="8dp" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Tarjeta" android:paddingHorizontal="0dp" android:paddingBottom="8dp">
+            <TextView android:id="@+id/ejercicios_titulo" style="@style/Texto.Etiqueta" android:layout_marginHorizontal="20dp" android:layout_marginBottom="4dp" />
+            <LinearLayout android:id="@+id/lista_ejercicios" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:showDividers="middle" android:divider="@drawable/separador" />
+            <TextView android:id="@+id/ejercicios_error" style="@style/Texto" android:layout_marginHorizontal="20dp" android:layout_marginTop="4dp" android:text="@string/error_sin_ejercicios" android:textColor="@color/error" android:visibility="gone" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/agregar_ejercicio" style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginStart="8dp" android:text="@string/agregar_ejercicio" app:icon="@drawable/ic_mas" app:iconTint="@color/cian_profundo" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton android:id="@+id/guardar_rutina" android:layout_width="match_parent" android:layout_height="60dp" android:layout_marginTop="12dp" android:text="@string/guardar_rutina" android:textSize="16sp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/borrar_rutina" style="@style/Widget.Material3.Button.TextButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/borrar_rutina" android:textColor="@color/error" android:visibility="gone" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fondo_arriba">#D3F1F8</color>
+    <color name="fondo_abajo">#EEF9FC</color>
+    <color name="superficie">#FFFFFF</color>
+    <color name="tinta">#06303B</color>
+    <color name="tinta_suave">#41646E</color>
+    <color name="cian">#12A9C9</color>
+    <color name="cian_profundo">#06667C</color>
+    <color name="sobre_principal">#FFFFFF</color>
+    <color name="pista">#DBEFF4</color>
+    <color name="nav">#E2F5FA</color>
+    <color name="nav_activo">#A9E4F2</color>
+    <color name="peso_desde">#06495A</color>
+    <color name="peso_hasta">#0A7C96</color>
+    <color name="peso_linea">#A5EBF8</color>
+    <color name="peso_pista">#38FFFFFF</color>
+    <color name="sobre_peso">#FFFFFF</color>
+    <color name="sobre_peso_suave">#EEFAFD</color>
+    <color name="franja">#33001F29</color>
+    <color name="error">#A32F24</color>
+    <color name="imc_bajo">#4AA3D8</color>
+    <color name="imc_saludable">#1C9A7E</color>
+    <color name="imc_sobrepeso">#DFA02F</color>
+    <color name="imc_obesidad">#CF5F48</color>
+    <color name="presion">#1A06667C</color>
+    <color name="presion_peso">#26FFFFFF</color>
+    <color name="borde">#7FA3AD</color>
+    <color name="ejemplo">#6B8790</color>
+    <color name="cuerpo">#D9EEF3</color>
+    <color name="musculo_reposo">#B9DCE5</color>
+    <color name="musculo_secundario">#5CC3DA</color>
+    <color name="suelo">#9FCAD5</color>
+    <color name="aviso">#06303B</color>
+    <color name="sobre_aviso">#FFFFFF</color>
+    <color name="aviso_accion">#A5EBF8</color>
+</resources>

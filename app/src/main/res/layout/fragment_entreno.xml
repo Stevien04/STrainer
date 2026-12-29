@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:paddingBottom="16dp"
+    android:scrollbars="none">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="16dp">
+
+        <!-- Preguntas iniciales: una por pantalla -->
+        <LinearLayout android:id="@+id/preguntas" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+            <LinearLayout style="@style/Fila" android:layout_marginStart="-8dp" android:layout_marginTop="8dp" android:minHeight="48dp">
+                <ImageButton android:id="@+id/paso_atras" android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/pregunta_anterior" android:src="@drawable/ic_volver" />
+                <TextView android:id="@+id/paso" style="@style/Texto.Etiqueta" android:layout_marginStart="4dp" />
+            </LinearLayout>
+            <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/paso_barra" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="4dp" android:layout_marginTop="4dp" android:max="5" app:indicatorColor="@color/cian_profundo" app:trackColor="@color/pista" app:trackCornerRadius="4dp" app:trackThickness="6dp" />
+            <LinearLayout android:id="@+id/paso_contenido" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:id="@+id/pregunta" style="@style/Texto.Titulo" android:layout_marginHorizontal="4dp" android:layout_marginTop="24dp" android:accessibilityHeading="true" android:textSize="28sp" />
+                <TextView android:id="@+id/pregunta_nota" style="@style/Texto.Suave" android:layout_marginHorizontal="4dp" android:layout_marginTop="6dp" android:layout_marginBottom="6dp" android:textSize="15sp" />
+                <LinearLayout android:id="@+id/opciones" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Con las respuestas: el perfil y las rutinas -->
+        <LinearLayout android:id="@+id/con_perfil" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+            <TextView style="@style/Texto.Titulo" android:layout_marginStart="8dp" android:layout_marginTop="12dp" android:accessibilityHeading="true" android:text="@string/entrenamiento" android:textSize="30sp" />
+
+            <LinearLayout android:id="@+id/tarjeta_perfil" style="@style/Tarjeta.Pulsable" android:layout_marginTop="16dp" android:background="@drawable/fondo_peso" android:paddingHorizontal="0dp" android:paddingBottom="0dp">
+                <TextView style="@style/Texto.SobrePeso" android:layout_marginHorizontal="20dp" android:text="@string/entrenas" android:textSize="13sp" />
+                <TextView android:id="@+id/perfil_disciplina" style="@style/Texto.SobrePeso.Valor" android:layout_marginHorizontal="20dp" android:textSize="30sp" />
+                <TextView android:id="@+id/perfil_detalle" style="@style/Texto.SobrePeso" android:layout_marginHorizontal="20dp" android:layout_marginTop="4dp" android:textSize="15sp" />
+                <LinearLayout style="@style/Fila" android:layout_marginTop="16dp" android:background="@drawable/franja_editar" android:gravity="center" android:minHeight="44dp">
+                    <TextView style="@style/Texto.SobrePeso" android:drawablePadding="8dp" android:fontFamily="sans-serif-medium" android:text="@string/editar" app:drawableStartCompat="@drawable/ic_editar" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- La rutina de hoy, para marcarla hecha -->
+            <LinearLayout android:id="@+id/tarjeta_hoy" style="@style/Tarjeta" android:visibility="gone">
+                <TextView style="@style/Texto.Etiqueta" android:text="@string/hoy_toca_titulo" />
+                <TextView android:id="@+id/hoy_nombre" style="@style/Texto.Titulo" android:layout_marginTop="2dp" />
+                <TextView android:id="@+id/hoy_detalle" style="@style/Texto.Suave" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/marcar_hecho" style="@style/Widget.Material3.Button" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/marcar_hecho" app:backgroundTint="@color/cian_profundo" app:icon="@drawable/ic_hecho" app:iconGravity="textStart" />
+            </LinearLayout>
+
+            <TextView style="@style/Texto.Etiqueta" android:layout_marginStart="8dp" android:layout_marginTop="20dp" android:accessibilityHeading="true" android:text="@string/tus_rutinas" />
+            <LinearLayout android:id="@+id/lista_rutinas" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+
+            <LinearLayout android:id="@+id/nueva_rutina" style="@style/Tarjeta.Pulsable" android:baselineAligned="false" android:minHeight="72dp" android:orientation="horizontal" android:paddingHorizontal="0dp" android:paddingTop="0dp" android:paddingBottom="0dp">
+                <TextView style="@style/Texto.Titulo" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/panel_registrar" android:drawablePadding="8dp" android:gravity="center" android:padding="16dp" android:text="@string/nueva_rutina" android:textSize="18sp" app:drawableStartCompat="@drawable/ic_mas" />
+                <TextView android:id="@+id/nueva_nota" style="@style/Texto.Suave" android:layout_width="wrap_content" android:layout_gravity="center_vertical" android:maxWidth="150dp" android:paddingStart="14dp" android:paddingEnd="20dp" />
+            </LinearLayout>
+
+            <!-- Catálogo: toda la tarjeta lo abre; la barra lo abre buscando -->
+            <LinearLayout android:id="@+id/tarjeta_catalogo" style="@style/Tarjeta.Pulsable" android:layout_marginTop="20dp" android:background="@drawable/fondo_peso">
+                <TextView style="@style/Texto.SobrePeso" android:text="@string/explora" android:textSize="13sp" />
+                <TextView style="@style/Texto.SobrePeso.Valor" android:accessibilityHeading="true" android:text="@string/catalogo_ejercicios" android:textSize="24sp" />
+                <TextView android:id="@+id/catalogo_cuenta" style="@style/Texto.SobrePeso" android:layout_marginTop="2dp" android:textSize="14sp" />
+                <LinearLayout android:id="@+id/catalogo_fotos" android:layout_width="match_parent" android:layout_height="76dp" android:layout_marginTop="16dp" android:orientation="horizontal" android:importantForAccessibility="noHideDescendants" />
+                <LinearLayout android:id="@+id/catalogo_buscar" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="16dp" android:background="@drawable/fondo_buscar" android:clickable="true" android:contentDescription="@string/buscar_ejercicio" android:focusable="true" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="16dp">
+                    <ImageView android:layout_width="22dp" android:layout_height="22dp" android:importantForAccessibility="no" android:src="@drawable/ic_buscar" />
+                    <TextView style="@style/Texto.Suave" android:layout_marginStart="12dp" android:text="@string/buscar_placeholder" android:textSize="15sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

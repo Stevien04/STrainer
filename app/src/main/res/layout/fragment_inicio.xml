@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:paddingBottom="16dp"
+    android:scrollbars="none">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="16dp">
+
+        <LinearLayout style="@style/Fila" android:layout_marginTop="12dp">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/saludo" style="@style/Texto.Titulo" android:accessibilityHeading="true" />
+                <TextView android:id="@+id/fecha" style="@style/Texto.Suave" />
+            </LinearLayout>
+            <ImageButton android:id="@+id/abrir_configuracion" android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/configuracion" android:src="@drawable/ic_ajustes" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/tarjeta_peso" style="@style/Tarjeta.Pulsable" android:background="@drawable/fondo_peso" android:paddingHorizontal="0dp">
+
+            <TextView style="@style/Texto.SobrePeso" android:layout_marginHorizontal="20dp" android:fontFamily="sans-serif-medium" android:text="@string/peso_actual" />
+
+            <LinearLayout android:id="@+id/peso_vacio" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="20dp" android:orientation="vertical" android:visibility="gone">
+                <TextView style="@style/Texto.SobrePeso.Valor" android:layout_marginTop="4dp" android:text="@string/agrega_datos" android:textSize="28sp" />
+                <TextView style="@style/Texto.SobrePeso" android:text="@string/agrega_datos_detalle" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/peso_datos" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+
+                <LinearLayout style="@style/Fila" android:layout_marginHorizontal="20dp" android:baselineAligned="false" android:gravity="bottom">
+                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+                        <TextView android:id="@+id/peso" style="@style/Texto.SobrePeso.Valor" android:letterSpacing="-0.03" android:textSize="60sp" />
+                        <TextView style="@style/Texto.SobrePeso.Valor" android:layout_marginStart="6dp" android:text="@string/kg" />
+                    </LinearLayout>
+                    <Space style="@style/Hueco" />
+                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:gravity="end" android:orientation="vertical">
+                        <LinearLayout android:id="@+id/tendencia" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                            <ImageView android:id="@+id/flecha" android:layout_width="18dp" android:layout_height="18dp" android:layout_marginEnd="4dp" android:importantForAccessibility="no" android:src="@drawable/ic_flecha" />
+                            <TextView android:id="@+id/tendencia_valor" style="@style/Texto.SobrePeso.Valor" />
+                        </LinearLayout>
+                        <TextView android:id="@+id/tendencia_nota" style="@style/Texto.SobrePeso" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <com.apkgym.app.GraficaPesoView android:id="@+id/grafica" android:layout_width="match_parent" android:layout_height="wrap_content" app:colorEtiqueta="@color/sobre_peso_suave" app:colorHoy="@color/sobre_peso" app:colorLinea="@color/peso_linea" app:colorValor="@color/sobre_peso" />
+
+                <LinearLayout style="@style/Fila" android:layout_marginHorizontal="20dp" android:layout_marginTop="14dp">
+                    <TextView android:id="@+id/actual_de_meta" style="@style/Texto.SobrePeso.Valor" android:textSize="14sp" />
+                    <Space style="@style/Hueco" />
+                    <TextView android:id="@+id/logrado" style="@style/Texto.SobrePeso" />
+                </LinearLayout>
+                <com.apkgym.app.BarraMetaView android:id="@+id/barra_meta" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="20dp" android:layout_marginVertical="8dp" android:importantForAccessibility="no" />
+                <LinearLayout style="@style/Fila" android:layout_marginHorizontal="20dp">
+                    <TextView android:id="@+id/inicio_kg" style="@style/Texto.SobrePeso" android:textSize="12sp" />
+                    <Space style="@style/Hueco" />
+                    <TextView android:id="@+id/meta_kg" style="@style/Texto.SobrePeso" android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/tarjeta_entrenamiento" style="@style/Tarjeta.Pulsable">
+            <LinearLayout style="@style/Fila">
+                <TextView style="@style/Texto.Etiqueta" android:text="@string/entrenamiento_hoy" />
+                <Space style="@style/Hueco" />
+                <TextView android:id="@+id/entreno_disciplina" style="@style/Texto.Medio" android:textColor="@color/cian_profundo" />
+            </LinearLayout>
+            <TextView android:id="@+id/entreno_titulo" style="@style/Texto.Titulo" android:layout_marginTop="4dp" android:text="@string/empieza_aqui" />
+            <TextView android:id="@+id/entreno_detalle" style="@style/Texto.Suave" android:text="@string/empieza_detalle" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/tarjeta_comida" style="@style/Tarjeta.Pulsable">
+            <LinearLayout style="@style/Fila">
+                <TextView style="@style/Texto.Etiqueta" android:text="@string/comida_y_agua" />
+                <Space style="@style/Hueco" />
+                <TextView android:id="@+id/inicio_kcal" style="@style/Texto.Suave" android:fontFeatureSettings="tnum" />
+            </LinearLayout>
+            <LinearLayout style="@style/Fila" android:layout_marginTop="10dp" android:layout_marginBottom="12dp" android:baselineAligned="false">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:id="@+id/inicio_desayuno" style="@style/Texto.Medio" android:drawablePadding="8dp" android:text="@string/desayuno" android:textSize="15sp" app:drawableStartCompat="@drawable/punto_vacio" />
+                    <TextView android:id="@+id/inicio_desayuno_estado" style="@style/Texto.Suave" android:fontFeatureSettings="tnum" android:text="@string/pendiente" android:textSize="13sp" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:id="@+id/inicio_almuerzo" style="@style/Texto.Medio" android:drawablePadding="8dp" android:text="@string/almuerzo" android:textSize="15sp" app:drawableStartCompat="@drawable/punto_vacio" />
+                    <TextView android:id="@+id/inicio_almuerzo_estado" style="@style/Texto.Suave" android:fontFeatureSettings="tnum" android:text="@string/pendiente" android:textSize="13sp" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:id="@+id/inicio_cena" style="@style/Texto.Medio" android:drawablePadding="8dp" android:text="@string/cena" android:textSize="15sp" app:drawableStartCompat="@drawable/punto_vacio" />
+                    <TextView android:id="@+id/inicio_cena_estado" style="@style/Texto.Suave" android:fontFeatureSettings="tnum" android:text="@string/pendiente" android:textSize="13sp" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout style="@style/Fila" android:layout_marginTop="12dp">
+                <TextView style="@style/Texto.Suave" android:text="@string/agua_dia" />
+                <Space style="@style/Hueco" />
+                <TextView android:id="@+id/inicio_agua_total" style="@style/Texto.Medio" android:fontFeatureSettings="tnum" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

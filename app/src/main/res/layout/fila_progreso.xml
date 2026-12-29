@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Fila"
+    android:background="?attr/selectableItemBackground"
+    android:minHeight="48dp">
+    <TextView android:id="@+id/nombre" style="@style/Texto" android:layout_width="0dp" android:layout_weight="1" />
+    <TextView android:id="@+id/kg" style="@style/Texto.Medio" android:fontFeatureSettings="tnum" />
+    <TextView android:id="@+id/cambio" style="@style/Texto.Suave" android:layout_width="56dp" android:fontFeatureSettings="tnum" android:gravity="end" />
+</LinearLayout>

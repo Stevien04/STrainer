@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout style="@style/Fila" android:layout_marginStart="8dp" android:layout_marginTop="8dp">
+        <ImageButton android:id="@+id/volver" android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/volver_rutinas" android:src="@drawable/ic_volver" />
+        <TextView style="@style/Texto.Titulo" android:layout_marginStart="4dp" android:accessibilityHeading="true" android:text="@string/catalogo_ejercicios" android:textSize="22sp" />
+    </LinearLayout>
+
+    <com.google.android.material.textfield.TextInputLayout android:id="@+id/campo_buscar" style="@style/Widget.Material3.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="16dp" android:layout_marginTop="4dp" android:hint="@string/buscar_ejercicio" app:boxBackgroundColor="@color/superficie" app:boxCornerRadiusBottomEnd="24dp" app:boxCornerRadiusBottomStart="24dp" app:boxCornerRadiusTopEnd="24dp" app:boxCornerRadiusTopStart="24dp" app:boxStrokeWidth="0dp" app:boxStrokeWidthFocused="2dp" app:endIconMode="clear_text" app:hintEnabled="false" app:startIconDrawable="@drawable/ic_buscar">
+        <com.google.android.material.textfield.TextInputEditText android:id="@+id/buscar" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/buscar_placeholder" android:imeOptions="actionSearch" android:importantForAutofill="no" android:inputType="text" android:maxLength="40" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <HorizontalScrollView android:id="@+id/grupos_barra" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:clipToPadding="false" android:paddingHorizontal="16dp" android:scrollbars="none">
+        <com.google.android.material.chip.ChipGroup android:id="@+id/grupos" android:layout_width="wrap_content" android:layout_height="wrap_content" app:selectionRequired="true" app:singleLine="true" app:singleSelection="true" />
+    </HorizontalScrollView>
+
+    <TextView android:id="@+id/cuenta" style="@style/Texto.Etiqueta" android:layout_marginStart="24dp" android:layout_marginTop="8dp" />
+
+    <androidx.core.widget.NestedScrollView android:id="@+id/lista_scroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false" android:paddingBottom="16dp" android:scrollbars="none">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="16dp">
+            <LinearLayout android:id="@+id/lista" style="@style/Tarjeta" android:paddingHorizontal="0dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:layout_marginTop="6dp" android:showDividers="middle" android:divider="@drawable/separador" />
+            <TextView android:id="@+id/sin_resultados" style="@style/Texto.Suave" android:layout_marginHorizontal="8dp" android:layout_marginTop="16dp" android:text="@string/sin_resultados_catalogo" android:visibility="gone" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

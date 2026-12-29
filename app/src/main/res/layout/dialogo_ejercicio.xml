@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="24dp" android:paddingTop="12dp">
+        <com.google.android.material.textfield.TextInputLayout android:id="@+id/campo_ejercicio" style="@style/Campo" android:hint="@string/ejercicio" app:placeholderText="@string/ejemplo_ejercicio">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/ejercicio_nombre" android:layout_width="match_parent" android:layout_height="wrap_content" android:imeOptions="actionNext" android:importantForAutofill="no" android:inputType="textCapSentences" android:maxLength="40" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.button.MaterialButtonToggleGroup android:id="@+id/medida" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" app:checkedButton="@+id/medida_reps" app:selectionRequired="true" app:singleSelection="true">
+            <com.google.android.material.button.MaterialButton android:id="@id/medida_reps" style="@style/Medida" android:text="@string/medida_reps" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/medida_seg" style="@style/Medida" android:text="@string/medida_seg" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/medida_min" style="@style/Medida" android:text="@string/medida_min" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/medida_metros" style="@style/Medida" android:text="@string/medida_metros" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+
+        <LinearLayout style="@style/Fila" android:layout_marginTop="8dp" android:baselineAligned="false" android:gravity="top">
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/campo_series" style="@style/Campo" android:layout_width="0dp" android:layout_weight="1" android:hint="@string/series">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/series" android:layout_width="match_parent" android:layout_height="wrap_content" android:imeOptions="actionNext" android:importantForAutofill="no" android:inputType="number" android:maxLength="2" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <Space android:layout_width="12dp" android:layout_height="1dp" />
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/campo_cantidad" style="@style/Campo" android:layout_width="0dp" android:layout_weight="1">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/cantidad" android:layout_width="match_parent" android:layout_height="wrap_content" android:imeOptions="actionNext" android:importantForAutofill="no" android:inputType="number" android:maxLength="5" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </LinearLayout>
+
+        <com.google.android.material.textfield.TextInputLayout android:id="@+id/campo_kg" style="@style/Campo" android:layout_marginTop="8dp" android:hint="@string/peso_opcional" app:suffixText="@string/kg">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/ejercicio_kg" android:layout_width="match_parent" android:layout_height="wrap_content" android:digits="0123456789.," android:imeOptions="actionDone" android:importantForAutofill="no" android:inputType="numberDecimal" android:maxLength="5" />
+        </com.google.android.material.textfield.TextInputLayout>
+    </LinearLayout>
+</ScrollView>

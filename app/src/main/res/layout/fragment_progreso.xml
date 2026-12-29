@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:paddingBottom="16dp"
+    android:scrollbars="none">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="16dp">
+        <TextView style="@style/Texto.Titulo" android:layout_marginStart="4dp" android:layout_marginTop="20dp" android:accessibilityHeading="true" android:text="@string/progreso" android:textSize="30sp" />
+        <TextView android:id="@+id/progreso_rango" style="@style/Texto.Suave" android:layout_marginStart="4dp" />
+
+        <com.google.android.material.button.MaterialButtonToggleGroup android:id="@+id/rangos" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" app:checkedButton="@+id/rango_semana" app:selectionRequired="true" app:singleSelection="true">
+            <com.google.android.material.button.MaterialButton android:id="@id/rango_semana" style="@style/Medida" android:text="@string/rango_semana" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/rango_mes" style="@style/Medida" android:text="@string/rango_mes" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/rango_trimestre" style="@style/Medida" android:text="@string/rango_trimestre" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+
+        <!-- Peso -->
+        <LinearLayout android:id="@+id/tarjeta_peso_progreso" style="@style/Tarjeta.Pulsable" android:layout_marginTop="16dp" android:background="@drawable/fondo_peso" android:paddingHorizontal="0dp">
+            <TextView style="@style/Texto.SobrePeso" android:layout_marginHorizontal="20dp" android:text="@string/peso" android:textSize="13sp" />
+            <LinearLayout style="@style/Fila" android:layout_marginHorizontal="20dp" android:gravity="bottom">
+                <TextView android:id="@+id/peso_cambio" style="@style/Texto.SobrePeso.Valor" android:fontFeatureSettings="tnum" android:textSize="34sp" />
+                <TextView android:id="@+id/peso_cambio_nota" style="@style/Texto.SobrePeso" android:layout_marginStart="8dp" android:layout_marginBottom="6dp" android:textSize="14sp" />
+            </LinearLayout>
+            <com.apkgym.app.GraficaPesoView android:id="@+id/peso_grafica" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" app:colorEtiqueta="@color/sobre_peso_suave" app:colorHoy="@color/sobre_peso" app:colorLinea="@color/peso_linea" app:colorValor="@color/sobre_peso" />
+            <TextView android:id="@+id/peso_detalle" style="@style/Texto.SobrePeso" android:layout_marginHorizontal="20dp" android:layout_marginTop="8dp" android:textSize="14sp" />
+        </LinearLayout>
+
+        <!-- Entrenamiento -->
+        <LinearLayout android:id="@+id/tarjeta_entreno_progreso" style="@style/Tarjeta">
+            <TextView style="@style/Texto.Etiqueta" android:accessibilityHeading="true" android:text="@string/entrenamiento" />
+            <TextView android:id="@+id/entreno_cumplido" style="@style/Texto.Titulo" android:layout_marginTop="4dp" android:fontFeatureSettings="tnum" />
+            <TextView android:id="@+id/entreno_racha" style="@style/Texto.Suave" android:fontFeatureSettings="tnum" />
+            <LinearLayout android:id="@+id/entreno_dias" style="@style/Fila" android:layout_marginTop="14dp" />
+            <com.apkgym.app.BarrasView android:id="@+id/entreno_barras" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" />
+        </LinearLayout>
+
+        <!-- Comida -->
+        <LinearLayout android:id="@+id/tarjeta_comida_progreso" style="@style/Tarjeta">
+            <TextView style="@style/Texto.Etiqueta" android:accessibilityHeading="true" android:text="@string/comida" />
+            <LinearLayout style="@style/Fila" android:layout_marginTop="4dp" android:gravity="bottom">
+                <TextView android:id="@+id/comida_promedio" style="@style/Texto.Titulo" android:fontFeatureSettings="tnum" />
+                <TextView android:id="@+id/comida_promedio_nota" style="@style/Texto.Suave" android:layout_marginStart="8dp" android:layout_marginBottom="4dp" />
+            </LinearLayout>
+            <TextView android:id="@+id/comida_detalle" style="@style/Texto.Suave" android:fontFeatureSettings="tnum" />
+            <com.apkgym.app.BarrasView android:id="@+id/comida_barras" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="GraficaPesoView">
+        <attr name="colorLinea" format="color" />
+        <attr name="colorHoy" format="color" />
+        <attr name="colorValor" format="color" />
+        <attr name="colorEtiqueta" format="color" />
+    </declare-styleable>
+</resources>

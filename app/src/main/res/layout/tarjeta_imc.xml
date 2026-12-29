@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout style="@style/Fila">
+        <TextView style="@style/Texto.Etiqueta" android:text="@string/tu_imc" />
+        <Space style="@style/Hueco" />
+        <TextView android:id="@+id/estado" style="@style/Texto.Medio" app:drawableStartCompat="@drawable/punto_lleno" android:drawablePadding="8dp" />
+    </LinearLayout>
+    <TextView android:id="@+id/valor" style="@style/Texto.Medio" android:fontFeatureSettings="tnum" android:letterSpacing="-0.03" android:textSize="48sp" />
+    <com.apkgym.app.EscalaImcView android:id="@+id/escala" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" />
+    <LinearLayout style="@style/Dato">
+        <TextView style="@style/Texto.Suave" android:text="@string/peso_indicado" />
+        <Space style="@style/Hueco" />
+        <TextView android:id="@+id/indicado" style="@style/Texto.Medio" android:fontFeatureSettings="tnum" />
+    </LinearLayout>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/pista" />
+    <LinearLayout style="@style/Dato">
+        <TextView style="@style/Texto.Suave" android:text="@string/peso_ideal" />
+        <Space style="@style/Hueco" />
+        <TextView android:id="@+id/ideal" style="@style/Texto.Medio" android:fontFeatureSettings="tnum" />
+    </LinearLayout>
+</merge>

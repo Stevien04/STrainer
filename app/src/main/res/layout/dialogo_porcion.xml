@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El resultado queda fijo abajo: se ve cambiar mientras se elige. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp"
+    android:paddingTop="4dp">
+    <ScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_weight="1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="4dp" android:gravity="bottom" android:orientation="horizontal">
+                <com.google.android.material.imageview.ShapeableImageView android:id="@+id/porcion_foto" android:layout_width="120dp" android:layout_height="88dp" android:background="@drawable/fondo_miniatura" android:importantForAccessibility="no" android:scaleType="centerCrop" app:shapeAppearance="@style/Miniatura" />
+                <TextView android:id="@+id/foto_credito" style="@style/Texto.Suave" android:layout_width="0dp" android:layout_marginStart="12dp" android:layout_weight="1" android:ellipsize="end" android:maxLines="4" android:textSize="11sp" />
+            </LinearLayout>
+            <TextView android:id="@+id/pregunta_forma" style="@style/Texto.Etiqueta" android:layout_marginTop="8dp" />
+            <com.google.android.material.chip.ChipGroup android:id="@+id/grupo_forma" android:layout_width="match_parent" android:layout_height="wrap_content" app:chipSpacingHorizontal="8dp" app:chipSpacingVertical="0dp" app:selectionRequired="true" app:singleSelection="true" />
+            <TextView android:id="@+id/pregunta_modo" style="@style/Texto.Etiqueta" android:layout_marginTop="8dp" />
+            <com.google.android.material.chip.ChipGroup android:id="@+id/grupo_modo" android:layout_width="match_parent" android:layout_height="wrap_content" app:chipSpacingHorizontal="8dp" app:chipSpacingVertical="0dp" app:selectionRequired="true" app:singleSelection="true" />
+            <TextView android:id="@+id/pregunta_tamano" style="@style/Texto.Etiqueta" android:layout_marginTop="8dp" />
+            <com.google.android.material.chip.ChipGroup android:id="@+id/grupo_tamano" android:layout_width="match_parent" android:layout_height="wrap_content" app:chipSpacingHorizontal="8dp" app:chipSpacingVertical="0dp" app:selectionRequired="true" app:singleSelection="true" />
+
+            <LinearLayout android:id="@+id/caja_cantidad" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:gravity="center_vertical" android:orientation="horizontal">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:layout_weight="1" android:orientation="vertical">
+                    <TextView style="@style/Texto.Etiqueta" android:text="@string/cuantos" />
+                    <TextView android:id="@+id/porciones_texto" style="@style/Texto.Suave" android:textSize="13sp" />
+                </LinearLayout>
+                <com.google.android.material.button.MaterialButton android:id="@+id/menos" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="48dp" android:layout_height="48dp" android:contentDescription="@string/menos_porcion" android:insetTop="0dp" android:insetBottom="0dp" android:minWidth="0dp" android:padding="0dp" android:text="@string/signo_menos" android:textSize="20sp" />
+                <TextView android:id="@+id/porciones" style="@style/Texto.Titulo" android:layout_width="56dp" android:fontFeatureSettings="tnum" android:gravity="center" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/mas" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="48dp" android:layout_height="48dp" android:contentDescription="@string/mas_porcion" android:insetTop="0dp" android:insetBottom="0dp" android:minWidth="0dp" android:padding="0dp" android:text="@string/signo_mas" android:textSize="20sp" />
+            </LinearLayout>
+
+            <LinearLayout android:id="@+id/caja_balanza" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="vertical" android:visibility="gone">
+                <com.google.android.material.textfield.TextInputLayout android:id="@+id/campo_gramos" style="@style/Campo" android:hint="@string/peso_en_balanza" app:helperText="@string/sin_hueso_ni_cascara" app:suffixText="@string/unidad_gramos">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/gramos" android:layout_width="match_parent" android:layout_height="wrap_content" android:imeOptions="actionDone" android:importantForAutofill="no" android:inputType="number" android:maxLength="4" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.chip.ChipGroup android:id="@+id/grupo_crudo" android:layout_width="match_parent" android:layout_height="wrap_content" app:chipSpacingHorizontal="8dp" app:chipSpacingVertical="0dp" app:selectionRequired="true" app:singleSelection="true" />
+            </LinearLayout>
+            <com.google.android.material.button.MaterialButton android:id="@+id/usar_balanza" style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="-12dp" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/fondo_consejo" android:orientation="vertical" android:padding="16dp">
+        <TextView android:id="@+id/porcion_kcal" style="@style/Texto.Medio" android:fontFeatureSettings="tnum" android:textSize="20sp" />
+        <TextView android:id="@+id/porcion_rango" style="@style/Texto.Suave" android:fontFeatureSettings="tnum" android:textSize="13sp" />
+        <TextView android:id="@+id/porcion_proteina" style="@style/Texto.Medio" android:layout_marginTop="8dp" android:fontFeatureSettings="tnum" android:textSize="15sp" />
+        <TextView android:id="@+id/porcion_macros" style="@style/Texto.Suave" android:layout_marginTop="2dp" android:fontFeatureSettings="tnum" android:textSize="13sp" />
+        <TextView android:id="@+id/porcion_aviso" style="@style/Texto" android:layout_marginTop="8dp" android:textColor="@color/tinta" android:textSize="13sp" />
+    </LinearLayout>
+</LinearLayout>

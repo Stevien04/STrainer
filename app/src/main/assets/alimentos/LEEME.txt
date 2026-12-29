@@ -1,0 +1,3 @@
+Fotos de Wikimedia Commons, recortadas y reducidas. creditos.tsv: clave, autor, licencia y página de cada una.
+CC BY y CC BY-SA obligan a mostrar el autor y la licencia; la app lo hace en la ventana de cada alimento.
+Las recortadas de originales CC BY-SA siguen con esa misma licencia.

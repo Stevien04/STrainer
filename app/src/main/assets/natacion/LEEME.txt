@@ -1,0 +1,9 @@
+Animaciones de natación de Wikimedia Commons, categoría "Swimming animations". Autor: fxqf.
+Se usan sin modificar, bajo su licencia original (deben seguir bajo la misma licencia):
+
+crol.gif     = File:Freestyle_swimming.gif                 CC BY-SA 4.0  https://commons.wikimedia.org/wiki/File:Freestyle_swimming.gif
+espalda.gif  = File:Backstroke.gif                         CC BY-SA 3.0  https://commons.wikimedia.org/wiki/File:Backstroke.gif
+braza.gif    = File:Breaststroke2.gif                      CC BY-SA 4.0  https://commons.wikimedia.org/wiki/File:Breaststroke2.gif
+mariposa.gif = File:Butterfly_stroke3_without_text.gif     CC BY-SA 4.0  https://commons.wikimedia.org/wiki/File:Butterfly_stroke3_without_text.gif
+
+Licencias: https://creativecommons.org/licenses/by-sa/4.0/  y  https://creativecommons.org/licenses/by-sa/3.0/

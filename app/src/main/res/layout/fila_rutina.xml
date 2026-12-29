@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/Tarjeta.Pulsable">
+    <LinearLayout style="@style/Fila">
+        <TextView android:id="@+id/rutina_nombre" style="@style/Texto.Titulo" android:layout_width="0dp" android:layout_weight="1" android:textSize="20sp" />
+        <TextView android:id="@+id/rutina_hoy" style="@style/Texto.Medio" android:layout_marginStart="8dp" android:text="@string/hoy_toca" android:textColor="@color/cian_profundo" />
+    </LinearLayout>
+    <TextView android:id="@+id/rutina_dias" style="@style/Texto.Suave" android:layout_marginTop="4dp" />
+</LinearLayout>

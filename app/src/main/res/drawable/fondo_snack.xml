@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La parte de abajo de la tarjeta de una comida: celeste, redonda solo abajo. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/presion">
+    <item><shape><solid android:color="@color/nav_activo" /><corners android:bottomLeftRadius="28dp" android:bottomRightRadius="28dp" /></shape></item>
+</ripple>

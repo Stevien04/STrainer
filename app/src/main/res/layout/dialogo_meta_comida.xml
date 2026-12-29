@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="24dp" android:paddingTop="8dp">
+        <TextView style="@style/Texto.Suave" android:text="@string/meta_comida_explica" />
+        <TextView style="@style/Texto.Etiqueta" android:layout_marginTop="16dp" android:text="@string/sexo" />
+        <com.google.android.material.button.MaterialButtonToggleGroup android:id="@+id/sexo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" app:singleSelection="true">
+            <com.google.android.material.button.MaterialButton android:id="@+id/hombre" style="@style/Medida" android:text="@string/hombre" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/mujer" style="@style/Medida" android:text="@string/mujer" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+        <TextView android:id="@+id/sexo_error" style="@style/Texto" android:layout_marginStart="16dp" android:text="@string/elige_sexo" android:textColor="@color/error" android:textSize="12sp" android:visibility="gone" />
+        <com.google.android.material.textfield.TextInputLayout android:id="@+id/campo_edad" style="@style/Campo" android:layout_marginTop="12dp" android:hint="@string/edad" app:suffixText="@string/anios">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/edad" android:layout_width="match_parent" android:layout_height="wrap_content" android:imeOptions="actionNext" android:importantForAutofill="no" android:inputType="number" android:maxLength="2" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.textfield.TextInputLayout android:id="@+id/campo_kcal" style="@style/Campo" android:layout_marginTop="8dp" android:hint="@string/kcal_propias" app:helperText="@string/kcal_propias_ayuda" app:suffixText="@string/kcal">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/kcal_propias" android:layout_width="match_parent" android:layout_height="wrap_content" android:imeOptions="actionDone" android:importantForAutofill="no" android:inputType="number" android:maxLength="4" />
+        </com.google.android.material.textfield.TextInputLayout>
+    </LinearLayout>
+</ScrollView>

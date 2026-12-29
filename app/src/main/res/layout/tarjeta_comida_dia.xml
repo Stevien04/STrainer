@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Tarjeta"
+    android:paddingHorizontal="0dp"
+    android:paddingBottom="6dp"
+    android:paddingTop="16dp">
+    <LinearLayout style="@style/Fila" android:paddingHorizontal="20dp">
+        <TextView android:id="@+id/comida_nombre" style="@style/Texto.Medio" android:accessibilityHeading="true" android:textSize="18sp" />
+        <Space style="@style/Hueco" />
+        <TextView android:id="@+id/comida_kcal" style="@style/Texto.Suave" android:fontFeatureSettings="tnum" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/comida_lista" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="vertical" />
+    <TextView android:id="@+id/comida_agregar" style="@style/Texto.Medio" android:layout_width="match_parent" android:background="?attr/selectableItemBackground" android:drawablePadding="12dp" android:gravity="center_vertical" android:minHeight="48dp" android:paddingHorizontal="20dp" android:text="@string/agregar_alimento" android:textColor="@color/cian_profundo" app:drawableStartCompat="@drawable/ic_mas" app:drawableTint="@color/cian_profundo" />
+</LinearLayout>
