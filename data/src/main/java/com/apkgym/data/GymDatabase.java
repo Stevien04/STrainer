@@ -10,7 +10,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 
 @Database(entities = {PerfilFila.class, RegistroFila.class, MetaRitmoFila.class,
         PerfilEntrenoFila.class, RutinaFila.class, EjercicioFila.class,
-        PerfilNutricionFila.class, ConsumoFila.class, AguaFila.class, SesionFila.class}, version = 6, exportSchema = false)
+        PerfilNutricionFila.class, ConsumoFila.class, AguaFila.class, SesionFila.class, UsuarioFila.class}, version = 8, exportSchema = false)
 abstract class GymDatabase extends RoomDatabase {
     /** Añade la meta por semana o mes sin tocar los datos anteriores. */
     static final Migration DE_1_A_2 = new Migration(1, 2) {
@@ -54,8 +54,22 @@ abstract class GymDatabase extends RoomDatabase {
         }
     };
 
+    /** Añade el nombre, el correo y la estatura de la persona. */
+    static final Migration DE_6_A_7 = new Migration(6, 7) {
+        @Override public void migrate(@NonNull SupportSQLiteDatabase base) {
+            base.execSQL("CREATE TABLE IF NOT EXISTS `usuario` (`id` INTEGER NOT NULL, `nombre` TEXT NOT NULL, `apellido` TEXT NOT NULL, `correo` TEXT NOT NULL, `alturaMetros` REAL, PRIMARY KEY(`id`))");
+        }
+    };
+
+    /** Añade el país al usuario. */
+    static final Migration DE_7_A_8 = new Migration(7, 8) {
+        @Override public void migrate(@NonNull SupportSQLiteDatabase base) {
+            base.execSQL("ALTER TABLE `usuario` ADD COLUMN `pais` TEXT NOT NULL DEFAULT ''");
+        }
+    };
+
     static Builder<GymDatabase> preparar(Context contexto) {
-        return Room.databaseBuilder(contexto.getApplicationContext(), GymDatabase.class, "gym.db").addMigrations(DE_1_A_2, DE_2_A_3, DE_3_A_4, DE_4_A_5, DE_5_A_6);
+        return Room.databaseBuilder(contexto.getApplicationContext(), GymDatabase.class, "gym.db").addMigrations(DE_1_A_2, DE_2_A_3, DE_3_A_4, DE_4_A_5, DE_5_A_6, DE_6_A_7, DE_7_A_8);
     }
 
     abstract PesoDao pesoDao();
@@ -63,4 +77,6 @@ abstract class GymDatabase extends RoomDatabase {
     abstract EntrenoDao entrenoDao();
 
     abstract NutricionDao nutricionDao();
+
+    abstract UsuarioDao usuarioDao();
 }

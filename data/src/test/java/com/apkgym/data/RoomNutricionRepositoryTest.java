@@ -27,6 +27,7 @@ public class RoomNutricionRepositoryTest {
         nueva.getOpenHelper().getWritableDatabase();
         nueva.close();
         try (var vieja = c.openOrCreateDatabase("gym.db", 0, null)) {
+            vieja.execSQL("DROP TABLE usuario");
             vieja.execSQL("ALTER TABLE consumo DROP COLUMN margen");
             vieja.execSQL("ALTER TABLE consumo DROP COLUMN eleccion");
             vieja.execSQL("INSERT INTO consumo (fecha, comida, alimento, porcion, porciones, kcal, proteina, carbos, grasa) VALUES ('2026-12-20', 'CENA', 'Pizza', '1 porción (107 g)', 1, 285, 12, 36, 10)");
@@ -38,6 +39,50 @@ public class RoomNutricionRepositoryTest {
         assertEquals(285, pizza.nutrientes().kcal(), 0);
         assertEquals(0.15, pizza.margen(), 0);
         assertTrue(pizza.eleccion().isEmpty());
+        base.close();
+    }
+
+    /** El usuario se añade sin tocar el peso que ya estaba. */
+    @Test public void migraDeSeisASieteYGuardaElUsuario() {
+        android.content.Context c = ApplicationProvider.getApplicationContext();
+        c.deleteDatabase("gym.db");
+        GymDatabase nueva = GymDatabase.preparar(c).allowMainThreadQueries().build();
+        nueva.getOpenHelper().getWritableDatabase();
+        nueva.close();
+        try (var vieja = c.openOrCreateDatabase("gym.db", 0, null)) {
+            vieja.execSQL("DROP TABLE usuario");
+            vieja.execSQL("INSERT INTO perfil (id, alturaMetros, metaKg) VALUES (1, 1.7, 70)");
+            vieja.setVersion(6);
+        }
+        GymDatabase base = GymDatabase.preparar(c).allowMainThreadQueries().build();
+        RoomUsuarioRepository repo = new RoomUsuarioRepository(base);
+        assertTrue(repo.usuario().isEmpty());
+        assertEquals(70, new RoomPesoRepository(base).perfil().get().metaKg(), 0);
+        var ana = new com.apkgym.domain.Usuario("Ana", "", "", "", java.util.Optional.empty());
+        repo.guardar(ana);
+        assertEquals(ana, repo.usuario().get());
+        var completa = new com.apkgym.domain.Usuario("Ana", "Pérez", "ana@correo.com", "PE", java.util.Optional.of(new com.apkgym.domain.Altura(1.65)));
+        repo.guardar(completa);
+        assertEquals(completa, repo.usuario().get());
+        base.close();
+    }
+
+    /** Un perfil guardado antes de tener país sigue completo. */
+    @Test public void migraDeSieteAOcho() {
+        android.content.Context c = ApplicationProvider.getApplicationContext();
+        c.deleteDatabase("gym.db");
+        GymDatabase nueva = GymDatabase.preparar(c).allowMainThreadQueries().build();
+        nueva.getOpenHelper().getWritableDatabase();
+        nueva.close();
+        try (var vieja = c.openOrCreateDatabase("gym.db", 0, null)) {
+            vieja.execSQL("ALTER TABLE usuario DROP COLUMN pais");
+            vieja.execSQL("INSERT INTO usuario (id, nombre, apellido, correo, alturaMetros) VALUES (1, 'Ana', 'Pérez', '', 1.65)");
+            vieja.setVersion(7);
+        }
+        GymDatabase base = GymDatabase.preparar(c).allowMainThreadQueries().build();
+        var ana = new RoomUsuarioRepository(base).usuario().get();
+        assertEquals("Ana Pérez", ana.nombreCompleto());
+        assertEquals("", ana.pais());
         base.close();
     }
 

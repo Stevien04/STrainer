@@ -12,10 +12,11 @@ public class GymApp extends Application {
         super.onCreate();
         Apariencia.aplicar(this);
         container = crearContainer();
+        Notificaciones.programar(this, container.reloj);
     }
 
     AppContainer crearContainer() {
         BaseLocal base = BaseLocal.abrir(this);
-        return new AppContainer(base.peso, base.entreno, base.nutricion, Clock.systemDefaultZone(), Executors.newSingleThreadExecutor());
+        return new AppContainer(base.peso, base.entreno, base.nutricion, base.usuario, Clock.systemDefaultZone(), Executors.newSingleThreadExecutor());
     }
 }

@@ -55,7 +55,10 @@ final class FotosEjercicio {
         f("Prensa de piernas", "Leg_Press");
         f("Sentadilla hack", "Hack_Squat");
         f("Extensión de cuádriceps", "Leg_Extensions");
-        f("Curl femoral", "Lying_Leg_Curls");
+        f("Curl femoral acostado", "Lying_Leg_Curls");
+        f("Curl femoral", "Lying_Leg_Curls"); // el nombre anterior, en rutinas ya guardadas
+        f("Curl femoral sentado", "Seated_Leg_Curl");
+        f("Prensa para femoral", "Leg_Press");
         f("Abductores en máquina", "Thigh_Abductor");
         f("Elevación de talones", "Standing_Calf_Raises");
         f("Zancadas", "Dumbbell_Lunges");
@@ -82,6 +85,8 @@ final class FotosEjercicio {
         f("Curl martillo", "Hammer_Curls");
         f("Curl concentrado", "Concentration_Curls");
         f("Extensión de tríceps sobre la cabeza", "Standing_Dumbbell_Triceps_Extension");
+        f("Tríceps con barra sobre la cabeza", "Standing_Overhead_Barbell_Triceps_Extension");
+        f("Tríceps en polea sobre la cabeza", "Triceps_Overhead_Extension_with_Rope");
         f("Curl en polea", "Standing_Biceps_Cable_Curl");
         f("Extensión de tríceps en polea", "Triceps_Pushdown");
         f("Tríceps con cuerda", "Triceps_Pushdown_-_Rope_Attachment");

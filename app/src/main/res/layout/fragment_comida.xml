@@ -10,15 +10,36 @@
         <TextView style="@style/Texto.Titulo" android:layout_marginStart="4dp" android:layout_marginTop="20dp" android:accessibilityHeading="true" android:text="@string/comida" android:textSize="30sp" />
         <TextView android:id="@+id/comida_fecha" style="@style/Texto.Suave" android:layout_marginStart="4dp" />
 
+        <!-- La semana: cada día se toca para ver lo que se comió -->
+        <LinearLayout style="@style/Fila" android:layout_marginTop="8dp">
+            <ImageButton android:id="@+id/semana_anterior" android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/semana_anterior" android:src="@drawable/ic_anterior" />
+            <TextView android:id="@+id/semana_titulo" style="@style/Texto.Medio" android:layout_width="0dp" android:layout_weight="1" android:gravity="center" />
+            <ImageButton android:id="@+id/semana_siguiente" android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/semana_siguiente" android:src="@drawable/ic_siguiente" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/semana_dias" style="@style/Fila" />
+
         <!-- Meta del día: toda la tarjeta abre el ajuste -->
-        <LinearLayout android:id="@+id/tarjeta_meta" style="@style/Tarjeta.Pulsable" android:layout_marginTop="16dp" android:background="@drawable/fondo_peso">
+        <LinearLayout android:id="@+id/tarjeta_meta" style="@style/Tarjeta.Pulsable" android:layout_marginTop="12dp" android:background="@drawable/fondo_peso">
             <LinearLayout android:id="@+id/meta_vacia" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
-                <TextView style="@style/Texto.SobrePeso" android:text="@string/tu_meta_diaria" android:textSize="13sp" />
+                <LinearLayout android:id="@+id/total_sin_meta" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="14dp" android:orientation="vertical">
+                    <TextView android:id="@+id/total_etiqueta" style="@style/Texto.SobrePeso" android:textSize="13sp" />
+                    <LinearLayout style="@style/Fila" android:layout_marginTop="2dp">
+                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                            <TextView android:id="@+id/total_kcal" style="@style/Texto.SobrePeso.Valor" android:textSize="36sp" />
+                            <TextView style="@style/Texto.SobrePeso" android:text="@string/calorias" />
+                        </LinearLayout>
+                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                            <TextView android:id="@+id/total_proteina" style="@style/Texto.SobrePeso.Valor" android:textSize="36sp" />
+                            <TextView style="@style/Texto.SobrePeso" android:text="@string/gramos_proteina" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+                <TextView android:id="@+id/meta_vacia_etiqueta" style="@style/Texto.SobrePeso" android:text="@string/tu_meta_diaria" android:textSize="13sp" />
                 <TextView android:id="@+id/meta_vacia_titulo" style="@style/Texto.SobrePeso.Valor" android:layout_marginTop="2dp" android:textSize="22sp" />
                 <TextView android:id="@+id/meta_vacia_detalle" style="@style/Texto.SobrePeso" android:layout_marginTop="4dp" android:textSize="14sp" />
             </LinearLayout>
             <LinearLayout android:id="@+id/meta_datos" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-                <TextView style="@style/Texto.SobrePeso" android:text="@string/hoy_llevas" android:textSize="13sp" />
+                <TextView android:id="@+id/meta_etiqueta" style="@style/Texto.SobrePeso" android:textSize="13sp" />
                 <LinearLayout style="@style/Fila" android:layout_marginTop="2dp" android:gravity="bottom">
                     <TextView android:id="@+id/kcal_comidas" style="@style/Texto.SobrePeso.Valor" android:fontFeatureSettings="tnum" android:textSize="36sp" />
                     <TextView android:id="@+id/kcal_meta" style="@style/Texto.SobrePeso" android:layout_marginStart="6dp" android:layout_marginBottom="6dp" android:fontFeatureSettings="tnum" android:textSize="15sp" />

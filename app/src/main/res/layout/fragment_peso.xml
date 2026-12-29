@@ -94,6 +94,29 @@
                 </com.google.android.material.button.MaterialButtonToggleGroup>
                 <TextView android:id="@+id/nota" style="@style/Texto.Suave" android:layout_marginHorizontal="20dp" android:layout_marginTop="8dp" />
                 <com.apkgym.app.GraficaPesoView android:id="@+id/historial" android:layout_width="match_parent" android:layout_height="wrap_content" app:colorEtiqueta="@color/tinta_suave" app:colorHoy="@color/cian_profundo" app:colorLinea="@color/cian" app:colorValor="@color/tinta" />
+                <LinearLayout android:id="@+id/balance" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="12dp" android:layout_marginTop="16dp" android:background="@drawable/fondo_balance" android:orientation="vertical" android:padding="16dp" android:visibility="gone">
+                    <TextView style="@style/Texto.Etiqueta" android:text="@string/balance_titulo" android:textColor="@color/tinta" />
+                    <LinearLayout style="@style/Fila" android:gravity="bottom">
+                        <TextView android:id="@+id/balance_kg" style="@style/Texto.Titulo" android:textColor="@color/cian_profundo" android:textSize="28sp" />
+                        <TextView android:id="@+id/balance_periodo" style="@style/Texto" android:layout_marginStart="8dp" />
+                    </LinearLayout>
+                    <LinearLayout android:id="@+id/balance_datos" style="@style/Fila" android:layout_marginTop="8dp" android:baselineAligned="false">
+                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                            <TextView android:id="@+id/balance_comido" style="@style/Texto.Medio" android:fontFeatureSettings="tnum" />
+                            <TextView style="@style/Texto" android:text="@string/balance_comiste" android:textSize="13sp" />
+                        </LinearLayout>
+                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                            <TextView android:id="@+id/balance_gastado" style="@style/Texto.Medio" android:fontFeatureSettings="tnum" />
+                            <TextView style="@style/Texto" android:text="@string/balance_gastaste" android:textSize="13sp" />
+                        </LinearLayout>
+                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                            <TextView android:id="@+id/balance_entreno" style="@style/Texto.Medio" android:fontFeatureSettings="tnum" />
+                            <TextView style="@style/Texto" android:text="@string/balance_entrenando" android:textSize="13sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                    <TextView android:id="@+id/balance_peso_hoy" style="@style/Texto.Medio" android:layout_marginTop="12dp" />
+                    <TextView android:id="@+id/balance_nota" style="@style/Texto" android:layout_marginTop="8dp" android:textSize="13sp" />
+                </LinearLayout>
                 <LinearLayout android:id="@+id/lista" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="20dp" android:layout_marginTop="12dp" android:divider="@drawable/separador" android:orientation="vertical" android:showDividers="beginning|middle" />
             </LinearLayout>
 

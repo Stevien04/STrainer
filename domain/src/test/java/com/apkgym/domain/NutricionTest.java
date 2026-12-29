@@ -75,6 +75,43 @@ public class NutricionTest {
         assertEquals("Pollo asado", CatalogoAlimentos.conNombre("Muslo de pollo sin piel").orElseThrow().nombre());
     }
 
+    @Test public void platosPeruanosComoSePiden() {
+        String[][] pedidos = {{"adobo de res", "Adobo"}, {"tallarin rojo", "Tallarines rojos"}, {"tallarin verde", "Tallarines verdes"}, {"arroz tapado", "Arroz tapado"},
+                {"seco de res", "Seco de res"}, {"aji de gallina", "Ají de gallina"}, {"frijoles", "Frijoles"}, {"arroz chaufa", "Arroz chaufa"}, {"escabeche", "Escabeche"},
+                {"bistec a la olla", "Bistec a la olla"}, {"oyoquito", "Olluquito"}, {"papa rebosada", "Papa rebozada"}, {"pollo sillado", "Pollo al sillao"},
+                {"picante a la tacneña", "Picante a la tacneña"}, {"trucha", "Trucha"}, {"cebiche", "Ceviche"}, {"pollo al horno", "Pollo al horno"},
+                {"pollo a la brasa", "Pollo a la brasa"}, {"arroz de pato", "Arroz con pato"}};
+        for (String[] p : pedidos) assertEquals(p[0], p[1], CatalogoAlimentos.buscar(p[0]).stream().findFirst().map(Alimento::nombre).orElse("nada"));
+        for (Alimento a : CatalogoAlimentos.de(CatalogoAlimentos.Categoria.PERUANOS)) {
+            Nutrientes n = a.nutrientes();
+            assertTrue(a.nombre() + " " + n.kcal(), n.kcal() > 200 && n.kcal() < 1000);
+        }
+        assertEquals("Con pollo, plato mediano (430 g)", CatalogoAlimentos.conNombre("Tallarines rojos").orElseThrow().porcion());
+        Alimento seco = CatalogoAlimentos.conNombre("Seco de res").orElseThrow();
+        double conArroz = seco.nutrientes().kcal(), solo = seco.medir(seco.inicial().conForma(2)).nutrientes().kcal();
+        assertEquals("la diferencia es el arroz", 160 * 1.3, conArroz - solo, 0.01);
+    }
+
+    @Test public void desayunosConLecheOConAgua() {
+        String[][] pedidos = {{"cuaquer", "Cuáquer (avena)"}, {"api", "Api morado"}, {"cañihua", "Cañihua"}, {"canihua", "Cañihua"}, {"kiwicha", "Kiwicha"},
+                {"pan con palta", "Pan con palta"}, {"quinua", "Quinua"}, {"huevo", "Huevo"}, {"chocolate", "Chocolate"}};
+        for (String[] p : pedidos) assertEquals(p[0], p[1], CatalogoAlimentos.buscar(p[0]).stream().findFirst().map(Alimento::nombre).orElse("nada"));
+        assertEquals(16, CatalogoAlimentos.de(CatalogoAlimentos.Categoria.DESAYUNOS).size());
+        Alimento cuaquer = CatalogoAlimentos.conNombre("Cuáquer (avena)").orElseThrow();
+        double leche = cuaquer.nutrientes().kcal(), agua = cuaquer.medir(cuaquer.inicial().conModo(2)).nutrientes().kcal();
+        assertEquals("la diferencia es la leche", 220 * 0.61, leche - agua, 0.01);
+    }
+
+    @Test public void ensaladasSegunElAderezo() {
+        String[][] pedidos = {{"cebolla con tomate", "Ensalada de cebolla y tomate"}, {"lechuga con tomate", "Ensalada de lechuga y tomate"}, {"sarsa", "Salsa criolla"},
+                {"ensalada rusa", "Ensalada rusa"}, {"remolacha", "Ensalada de beterraga y zanahoria"}, {"cesar", "Ensalada César"}, {"tomate", "Tomate"}};
+        for (String[] p : pedidos) assertEquals(p[0], p[1], CatalogoAlimentos.buscar(p[0]).stream().findFirst().map(Alimento::nombre).orElse("nada"));
+        assertEquals(15, CatalogoAlimentos.de(CatalogoAlimentos.Categoria.ENSALADAS).size());
+        Alimento tomate = CatalogoAlimentos.conNombre("Ensalada de cebolla y tomate").orElseThrow();
+        double sin = tomate.nutrientes().kcal(), con = tomate.medir(tomate.inicial().conModo(2)).nutrientes().kcal();
+        assertEquals("la diferencia es la cucharada de aceite", 13.5 * 8.84, con - sin, 0.01);
+    }
+
     @Test public void ensaladaDeFrutasComoSnack() {
         assertEquals("Ensalada de frutas", CatalogoAlimentos.snacks().get(0).nombre());
         Alimento e = CatalogoAlimentos.snacks().get(0);

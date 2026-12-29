@@ -1,22 +1,28 @@
 package com.apkgym.app;
 
 import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.View;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import com.apkgym.app.databinding.ActivityMainBinding;
+import com.apkgym.domain.Aviso;
 import com.google.android.material.snackbar.Snackbar;
 import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
-    private static final String RUTINAS = "rutinas", COMIDA = "comida", PROGRESO = "progreso";
+    private static final String RUTINAS = "rutinas", COMIDA = "comida", PROGRESO = "progreso", BIENVENIDA_VISTA = "vista";
+    /** Extra con el tipo de aviso que se tocó: decide qué pantalla abrir. */
+    static final String DESTINO = "destino";
     private ActivityMainBinding vista;
 
     /** La app está solo en español: también el calendario, sea cual sea el idioma del teléfono. */
@@ -36,9 +42,10 @@ public class MainActivity extends AppCompatActivity {
         ViewCompat.setOnApplyWindowInsetsListener(vista.getRoot(), (v, insets) -> {
             Insets barras = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             boolean teclado = insets.isVisible(WindowInsetsCompat.Type.ime());
-            vista.navegacion.setVisibility(teclado ? View.GONE : View.VISIBLE);
+            boolean completa = pantallaCompleta();
+            vista.navegacion.setVisibility(teclado || completa ? View.GONE : View.VISIBLE);
             v.setPadding(barras.left, barras.top, barras.right,
-                    teclado ? insets.getInsets(WindowInsetsCompat.Type.ime()).bottom : 0);
+                    Math.max(teclado ? insets.getInsets(WindowInsetsCompat.Type.ime()).bottom : 0, completa ? barras.bottom : 0));
             return insets;
         });
 
@@ -59,10 +66,85 @@ public class MainActivity extends AppCompatActivity {
         });
         getSupportFragmentManager().addOnBackStackChangedListener(this::marcarPestana);
 
-        if (estado == null) {
-            getSupportFragmentManager().beginTransaction().replace(R.id.contenido, new InicioFragment()).commit();
+        if (getSupportFragmentManager().findFragmentById(R.id.contenido) == null) empezar();
+        else if (pantallaCompleta()) vista.navegacion.setVisibility(View.GONE);
+    }
+
+    /** La bienvenida solo sale la primera vez, y nunca a quien ya tiene datos guardados. */
+    private void empezar() {
+        if (ajustes().getBoolean(BIENVENIDA_VISTA, false)) {
+            abrirPrimera(new InicioFragment());
+            return;
+        }
+        vista.navegacion.setVisibility(View.GONE);
+        AppContainer container = ((GymApp) getApplication()).container;
+        container.segundoPlano.execute(() -> {
+            boolean nueva = container.bienvenida.haceFalta();
+            ContextCompat.getMainExecutor(this).execute(() -> {
+                // Si la pantalla se cerró mientras tanto, la próxima vez vuelve a preguntar.
+                if (isDestroyed() || getSupportFragmentManager().isStateSaved()) return;
+                if (!nueva) recordarBienvenida();
+                abrirPrimera(nueva ? new BienvenidaFragment() : new InicioFragment());
+            });
+        });
+    }
+
+    /** Si se salió de la app justo al arrancar, la pantalla sigue vacía. */
+    @Override protected void onRestart() {
+        super.onRestart();
+        if (getSupportFragmentManager().findFragmentById(R.id.contenido) == null) empezar();
+    }
+
+    private void abrirPrimera(Fragment pantalla) {
+        getSupportFragmentManager().beginTransaction().replace(R.id.contenido, pantalla).commitNow();
+        acomodarBarra();
+        abrirDestino();
+    }
+
+    @Override protected void onNewIntent(Intent nuevo) {
+        super.onNewIntent(nuevo);
+        setIntent(nuevo);
+        abrirDestino();
+    }
+
+    /** Lleva a la pantalla del aviso que se tocó, una sola vez. */
+    private void abrirDestino() {
+        String destino = getIntent().getStringExtra(DESTINO);
+        FragmentManager pantallas = getSupportFragmentManager();
+        if (destino == null || pantallaCompleta() || pantallas.isStateSaved()) return;
+        getIntent().removeExtra(DESTINO);
+        if (destino.equals(Aviso.Tipo.ENTRENAMIENTO.name())) abrirRutinas();
+        else if (destino.equals(Aviso.Tipo.COMIDA.name())) abrirComida();
+        else {
+            pantallas.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+            abrirPeso();
         }
     }
+
+    void terminarBienvenida(boolean omitida) {
+        FragmentManager pantallas = getSupportFragmentManager();
+        if (pantallas.isStateSaved()) return;
+        recordarBienvenida();
+        pantallas.beginTransaction().setCustomAnimations(R.anim.entra_derecha, R.anim.sale)
+                .replace(R.id.contenido, new InicioFragment()).commitNow();
+        acomodarBarra();
+        if (omitida) avisar(getString(R.string.bienvenida_omitida));
+    }
+
+    private void acomodarBarra() {
+        vista.navegacion.setVisibility(pantallaCompleta() ? View.GONE : View.VISIBLE);
+        ViewCompat.requestApplyInsets(vista.getRoot());
+    }
+
+    /** Sin la barra de pestañas: la bienvenida, y el instante antes de saber qué mostrar. */
+    private boolean pantallaCompleta() {
+        Fragment actual = getSupportFragmentManager().findFragmentById(R.id.contenido);
+        return actual == null || actual instanceof BienvenidaFragment;
+    }
+
+    private SharedPreferences ajustes() { return getSharedPreferences("bienvenida", MODE_PRIVATE); }
+
+    private void recordarBienvenida() { ajustes().edit().putBoolean(BIENVENIDA_VISTA, true).apply(); }
 
     void abrirPeso() { abrirSobreInicio(new PesoFragment()); }
 

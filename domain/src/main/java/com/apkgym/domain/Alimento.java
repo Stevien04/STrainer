@@ -88,7 +88,8 @@ public record Alimento(String nombre, CatalogoAlimentos.Categoria categoria, Uni
         double factor = tamanos.isEmpty() ? 1 : tamanos.get(e.tamano()).factor();
         double una = v.gramos() * factor;
         List<String> partes = new ArrayList<>();
-        partes.add(formas.size() > 1 ? forma.nombre() : unidad.una());
+        if (formas.size() > 1) partes.add(forma.nombre());
+        else if (tamanos.isEmpty()) partes.add(unidad.una()); // el tamaño ya dice qué es: «plato mediano»
         if (modos.size() > 1) partes.add(modos.get(e.modo()));
         if (!tamanos.isEmpty()) partes.add(tamanos.get(e.tamano()).nombre());
         double gramos = una * e.cantidad();

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout style="@style/Fila" android:minHeight="56dp" android:paddingStart="8dp" android:paddingEnd="8dp">
+        <ImageButton android:id="@+id/escena_atras" android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/pregunta_anterior" android:src="@drawable/ic_volver" />
+        <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginHorizontal="8dp" android:layout_weight="1">
+            <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/escena_barra" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="6" app:indicatorColor="@color/cian_profundo" app:trackColor="@color/nav_activo" app:trackCornerRadius="4dp" app:trackThickness="6dp" />
+        </FrameLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/omitir_todo" style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content" android:layout_height="48dp" android:text="@string/omitir_todo" />
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView android:id="@+id/escena_scroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true" android:scrollbars="none">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingBottom="8dp">
+            <FrameLayout android:id="@+id/heroe" android:layout_width="match_parent" android:layout_height="230dp">
+                <com.apkgym.app.EscenaView android:id="@+id/escena" android:layout_width="match_parent" android:layout_height="match_parent" />
+                <com.apkgym.app.SimulacionView android:id="@+id/corredor" android:layout_width="280dp" android:layout_height="168dp" android:layout_gravity="bottom|center_horizontal" android:importantForAccessibility="no" />
+            </FrameLayout>
+
+            <LinearLayout android:id="@+id/escena_contenido" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="20dp">
+                <TextView android:id="@+id/escena_titulo" style="@style/Texto.Titulo" android:layout_marginTop="20dp" android:accessibilityHeading="true" android:textSize="28sp" />
+                <TextView android:id="@+id/escena_nota" style="@style/Texto.Suave" android:layout_marginTop="6dp" android:textSize="16sp" />
+
+                <!-- 1: quién eres -->
+                <LinearLayout android:id="@+id/paso_datos" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="vertical" android:visibility="gone">
+                    <com.google.android.material.textfield.TextInputLayout android:id="@+id/b_campo_nombre" style="@style/Campo" android:hint="@string/nombre">
+                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/b_nombre" android:layout_width="match_parent" android:layout_height="wrap_content" android:imeOptions="actionNext" android:importantForAutofill="no" android:inputType="textPersonName|textCapWords" android:maxLength="40" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout android:id="@+id/b_campo_edad" style="@style/Campo" android:layout_marginTop="8dp" android:hint="@string/edad" app:suffixText="@string/anios">
+                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/b_edad" android:layout_width="match_parent" android:layout_height="wrap_content" android:imeOptions="actionDone" android:importantForAutofill="no" android:inputType="number" android:maxLength="2" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <TextView style="@style/Texto.Etiqueta" android:layout_marginTop="16dp" android:text="@string/sexo_calorias" />
+                    <com.google.android.material.button.MaterialButtonToggleGroup android:id="@+id/b_sexo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" app:singleSelection="true">
+                        <com.google.android.material.button.MaterialButton android:id="@+id/b_hombre" style="@style/Medida" android:text="@string/hombre" />
+                        <com.google.android.material.button.MaterialButton android:id="@+id/b_mujer" style="@style/Medida" android:text="@string/mujer" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+                    <TextView android:id="@+id/b_sexo_error" style="@style/Texto" android:layout_marginStart="16dp" android:text="@string/elige_sexo" android:textColor="@color/error" android:textSize="12sp" android:visibility="gone" />
+                </LinearLayout>
+
+                <!-- 2: tu cuerpo -->
+                <LinearLayout android:id="@+id/paso_cuerpo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="vertical" android:visibility="gone">
+                    <LinearLayout style="@style/Fila" android:baselineAligned="false" android:gravity="top">
+                        <com.google.android.material.textfield.TextInputLayout android:id="@+id/b_campo_peso" style="@style/Campo" android:layout_width="0dp" android:layout_weight="1" android:hint="@string/peso_actual" app:placeholderText="@string/ejemplo_peso" app:suffixText="@string/kg">
+                            <com.google.android.material.textfield.TextInputEditText android:id="@+id/b_peso" android:layout_width="match_parent" android:layout_height="wrap_content" android:digits="0123456789.," android:imeOptions="actionNext" android:importantForAutofill="no" android:inputType="numberDecimal" android:maxLength="6" />
+                        </com.google.android.material.textfield.TextInputLayout>
+                        <com.google.android.material.textfield.TextInputLayout android:id="@+id/b_campo_altura" style="@style/Campo" android:layout_width="0dp" android:layout_marginStart="12dp" android:layout_weight="1" android:hint="@string/estatura" app:placeholderText="@string/ejemplo_altura" app:suffixText="@string/metros">
+                            <com.google.android.material.textfield.TextInputEditText android:id="@+id/b_altura" android:layout_width="match_parent" android:layout_height="wrap_content" android:digits="0123456789.," android:imeOptions="actionNext" android:importantForAutofill="no" android:inputType="numberDecimal" android:maxLength="6" />
+                        </com.google.android.material.textfield.TextInputLayout>
+                    </LinearLayout>
+                    <com.google.android.material.textfield.TextInputLayout android:id="@+id/b_campo_meta" style="@style/Campo" android:layout_marginTop="8dp" android:hint="@string/meta_bienvenida" app:helperText="@string/meta_bienvenida_nota" app:suffixText="@string/kg">
+                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/b_meta" android:layout_width="match_parent" android:layout_height="wrap_content" android:digits="0123456789.," android:imeOptions="actionDone" android:importantForAutofill="no" android:inputType="numberDecimal" android:maxLength="6" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <!-- 3: qué entrenas, con fotos -->
+                <LinearLayout android:id="@+id/paso_ejercicio" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:orientation="vertical" android:visibility="gone" />
+
+                <!-- 4 y 5: el plan -->
+                <LinearLayout android:id="@+id/paso_plan" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                    <TextView android:id="@+id/plan_titulo_1" style="@style/Texto.Medio" android:layout_marginTop="20dp" android:textSize="16sp" />
+                    <com.google.android.material.chip.ChipGroup android:id="@+id/plan_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" app:chipSpacingHorizontal="8dp" app:chipSpacingVertical="0dp" app:singleSelection="true" />
+                    <TextView android:id="@+id/plan_titulo_2" style="@style/Texto.Medio" android:layout_marginTop="16dp" android:textSize="16sp" />
+                    <com.google.android.material.chip.ChipGroup android:id="@+id/plan_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" app:chipSpacingHorizontal="8dp" app:chipSpacingVertical="0dp" app:singleSelection="true" />
+                </LinearLayout>
+
+                <!-- 6: la guía -->
+                <LinearLayout android:id="@+id/paso_guia" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="vertical" android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <com.google.android.material.button.MaterialButton android:id="@+id/continuar" android:layout_width="match_parent" android:layout_height="64dp" android:layout_marginHorizontal="20dp" android:layout_marginTop="4dp" android:layout_marginBottom="8dp" android:textSize="16sp" />
+</LinearLayout>

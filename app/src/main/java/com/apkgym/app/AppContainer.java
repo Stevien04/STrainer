@@ -1,6 +1,9 @@
 package com.apkgym.app;
 
+import com.apkgym.usecase.Avisos;
+import com.apkgym.usecase.Bienvenida;
 import com.apkgym.usecase.BorrarRegistro;
+import com.apkgym.usecase.DatosUsuario;
 import com.apkgym.usecase.ElegirMetaRitmo;
 import com.apkgym.usecase.EntrenoRepository;
 import com.apkgym.usecase.Entrenamiento;
@@ -9,6 +12,8 @@ import com.apkgym.usecase.Nutricion;
 import com.apkgym.usecase.NutricionRepository;
 import com.apkgym.usecase.PesoRepository;
 import com.apkgym.usecase.RegistrarPeso;
+import com.apkgym.usecase.UsuarioRepository;
+import com.apkgym.usecase.VerBalance;
 import com.apkgym.usecase.VerPeso;
 import com.apkgym.usecase.VerProgreso;
 import java.time.Clock;
@@ -23,11 +28,15 @@ final class AppContainer {
     final BorrarRegistro borrarRegistro;
     final ElegirMetaRitmo elegirMetaRitmo;
     final VerPeso verPeso;
+    final VerBalance verBalance;
     final Entrenamiento entrenamiento;
     final Nutricion nutricion;
     final VerProgreso verProgreso;
+    final DatosUsuario datosUsuario;
+    final Bienvenida bienvenida;
+    final Avisos avisos;
 
-    AppContainer(PesoRepository repositorio, EntrenoRepository entreno, NutricionRepository comida, Clock reloj, Executor segundoPlano) {
+    AppContainer(PesoRepository repositorio, EntrenoRepository entreno, NutricionRepository comida, UsuarioRepository usuario, Clock reloj, Executor segundoPlano) {
         this.reloj = reloj;
         this.segundoPlano = segundoPlano;
         guardarPerfil = new GuardarPerfil(repositorio, reloj);
@@ -35,8 +44,12 @@ final class AppContainer {
         borrarRegistro = new BorrarRegistro(repositorio);
         elegirMetaRitmo = new ElegirMetaRitmo(repositorio);
         verPeso = new VerPeso(repositorio, reloj);
+        verBalance = new VerBalance(repositorio, entreno, comida, reloj);
         entrenamiento = new Entrenamiento(entreno, reloj);
         nutricion = new Nutricion(comida, repositorio, entreno, reloj);
         verProgreso = new VerProgreso(repositorio, entreno, comida, nutricion, reloj);
+        datosUsuario = new DatosUsuario(usuario, repositorio, comida);
+        avisos = new Avisos(repositorio, entreno, comida, reloj);
+        bienvenida = new Bienvenida(usuario, repositorio, entreno);
     }
 }

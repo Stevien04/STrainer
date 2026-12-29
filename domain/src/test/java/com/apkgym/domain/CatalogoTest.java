@@ -29,6 +29,23 @@ public class CatalogoTest {
         assertEquals(Catalogo.Grupo.NATACION, Catalogo.grupoInicial(PerfilEntreno.Disciplina.NATACION));
     }
 
+    @Test public void buscaEnInglesYPorPalabras() {
+        String[][] pedidos = {{"extension overhead", "Tríceps en polea sobre la cabeza"}, {"cable pushdown", "Extensión de tríceps en polea"},
+                {"overhead barbell extension", "Tríceps con barra sobre la cabeza"}, {"dumbbell extension triceps", "Extensión de tríceps sobre la cabeza"},
+                {"curl con barra", "Curl con barra"}, {"cable curl", "Curl en polea"}, {"curl femoral acostado", "Curl femoral acostado"},
+                {"curl femoral sentado", "Curl femoral sentado"}, {"hip thrust", "Hip thrust"}, {"femoral prensa", "Prensa para femoral"}, {"burpees", "Burpees"},
+                {"leg press", "Prensa de piernas"}, {"push-up", "Flexiones"}, {"Lat Pulldown", "Jalón al pecho"}};
+        for (String[] p : pedidos) {
+            assertTrue(p[0], Catalogo.buscar(p[0]).stream().anyMatch(b -> b.nombre().equals(p[1])));
+        }
+        assertEquals("el nombre en español va primero", "Curl con barra", Catalogo.buscar("curl con barra").get(0).nombre());
+        assertEquals("rutinas guardadas antes", "Curl femoral acostado", Catalogo.conNombre("Curl femoral").orElseThrow().nombre());
+    }
+
+    @Test public void losNombresEnInglesSonDeEjerciciosQueExisten() {
+        for (String nombre : Catalogo.conNombreEnIngles()) assertTrue(nombre, Catalogo.conNombre(nombre).isPresent());
+    }
+
     @Test public void buscaSinTildes() {
         List<Catalogo.Base> r = Catalogo.buscar("PRESS INCLINADO");
         assertEquals(3, r.size());

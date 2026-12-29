@@ -53,10 +53,15 @@ public class PantallasTest {
         final Memoria repo = new Memoria();
         final EntrenoMemoria entreno = new EntrenoMemoria();
         final ComidaMemoria comida = new ComidaMemoria();
+        final com.apkgym.usecase.UsuarioRepository usuario = new com.apkgym.usecase.UsuarioRepository() {
+            private com.apkgym.domain.Usuario u;
+            @Override public Optional<com.apkgym.domain.Usuario> usuario() { return Optional.ofNullable(u); }
+            @Override public void guardar(com.apkgym.domain.Usuario nuevo) { u = nuevo; }
+        };
 
         @Override AppContainer crearContainer() {
             ZoneId zona = ZoneId.systemDefault();
-            return new AppContainer(repo, entreno, comida, Clock.fixed(HOY.atTime(9, 0).atZone(zona).toInstant(), zona), Runnable::run);
+            return new AppContainer(repo, entreno, comida, usuario, Clock.fixed(HOY.atTime(9, 0).atZone(zona).toInstant(), zona), Runnable::run);
         }
     }
 
@@ -237,8 +242,152 @@ public class PantallasTest {
         java.lang.reflect.Field fabrica = androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.class.getDeclaredField("_instance");
         fabrica.setAccessible(true);
         fabrica.set(null, null);
+        org.robolectric.RuntimeEnvironment.getApplication().getSharedPreferences("bienvenida", 0).edit().putBoolean("vista", true).commit();
         actividad = Robolectric.buildActivity(MainActivity.class).setup().get();
         esperar();
+    }
+
+    /** Como la abre alguien que acaba de instalarla. */
+    private org.robolectric.android.controller.ActivityController<MainActivity> primeraVez() {
+        actividad.finish();
+        actividad.getSharedPreferences("bienvenida", 0).edit().clear().commit();
+        org.robolectric.android.controller.ActivityController<MainActivity> control = Robolectric.buildActivity(MainActivity.class).setup();
+        actividad = control.get();
+        esperar();
+        return control;
+    }
+
+    private void elegirChip(int grupo, int i) {
+        ((android.view.ViewGroup) actividad.findViewById(grupo)).getChildAt(i).performClick();
+        esperar();
+    }
+
+    @Test public void bienvenidaCompleta() {
+        AppDePrueba app = (AppDePrueba) actividad.getApplication();
+        org.robolectric.android.controller.ActivityController<MainActivity> control = primeraVez();
+        assertEquals("Tu entrenamiento empieza aquí", texto(R.id.escena_titulo));
+        assertEquals(View.GONE, actividad.findViewById(R.id.navegacion).getVisibility());
+        actividad.findViewById(R.id.continuar).performClick();
+        pulsar(R.id.continuar);
+        assertEquals("un doble toque no se salta la escena", "¿Cómo te llamas?", texto(R.id.escena_titulo));
+        assertEquals("Omitir este paso", texto(R.id.continuar));
+        escribir(R.id.b_edad, "28");
+        assertEquals("Continuar", texto(R.id.continuar));
+        pulsar(R.id.continuar);
+        assertEquals("Escribe tu nombre.", String.valueOf(((TextInputLayout) actividad.findViewById(R.id.b_campo_nombre)).getError()));
+        assertEquals(View.VISIBLE, actividad.findViewById(R.id.b_sexo_error).getVisibility());
+        escribir(R.id.b_nombre, "Ana");
+        pulsar(R.id.b_mujer);
+        control.recreate();
+        actividad = control.get();
+        esperar();
+        assertEquals("girar conserva lo escrito", "Ana", texto(R.id.b_nombre));
+        pulsar(R.id.continuar);
+
+        assertEquals("¿De dónde partes?", texto(R.id.escena_titulo));
+        escribir(R.id.b_peso, "80");
+        pulsar(R.id.continuar);
+        assertTrue("falta la estatura", ((TextInputLayout) actividad.findViewById(R.id.b_campo_altura)).getError() != null);
+        escribir(R.id.b_altura, "170");
+        pulsar(R.id.continuar);
+        assertEquals("sin meta, el peso saludable más cercano", 71.9, app.repo.perfil().get().metaKg(), 0.001);
+        pulsar(R.id.escena_atras);
+        escribir(R.id.b_meta, "72");
+        pulsar(R.id.continuar);
+        assertEquals(72, app.repo.perfil().get().metaKg(), 0);
+        assertEquals("volver no duplica el registro", 1, app.repo.registros().size());
+
+        assertEquals("¿Qué entrenas?", texto(R.id.escena_titulo));
+        ((LinearLayout) ((LinearLayout) actividad.findViewById(R.id.paso_ejercicio)).getChildAt(0)).getChildAt(1).performClick();
+        pulsar(R.id.continuar);
+        elegirChip(R.id.plan_1, 1);
+        assertEquals("falta el nivel", "Omitir este paso", texto(R.id.continuar));
+        elegirChip(R.id.plan_2, 0);
+        pulsar(R.id.continuar);
+        elegirChip(R.id.plan_1, 1);
+        elegirChip(R.id.plan_2, 2);
+        pulsar(R.id.continuar);
+        assertEquals(new PerfilEntreno(PerfilEntreno.Disciplina.CALISTENIA, PerfilEntreno.Nivel.PRINCIPIANTE, 3, PerfilEntreno.Objetivo.GANAR_MUSCULO, 60),
+                app.entreno.perfil().get());
+
+        assertEquals("Todo listo, Ana", texto(R.id.escena_titulo));
+        assertEquals(4, ((LinearLayout) actividad.findViewById(R.id.paso_guia)).getChildCount());
+        pulsar(R.id.continuar);
+        assertEquals(View.VISIBLE, actividad.findViewById(R.id.navegacion).getVisibility());
+        assertNotNull(actividad.findViewById(R.id.tarjeta_entrenamiento));
+        assertEquals(28, app.comida.perfil.edad());
+        assertTrue(actividad.getSharedPreferences("bienvenida", 0).getBoolean("vista", false));
+    }
+
+    @Test public void bienvenidaOmitida() {
+        AppDePrueba app = (AppDePrueba) actividad.getApplication();
+        primeraVez();
+        for (int i = 0; i < 4; i++) pulsar(R.id.continuar); // cada paso vacío se omite
+        assertEquals("sin disciplina no se pregunta el plan", "Todo listo", texto(R.id.escena_titulo));
+        actividad.getOnBackPressedDispatcher().onBackPressed();
+        esperar();
+        assertEquals("atrás vuelve por el mismo camino", "¿Qué entrenas?", texto(R.id.escena_titulo));
+        pulsar(R.id.omitir_todo);
+        assertNotNull(actividad.findViewById(R.id.tarjeta_entrenamiento));
+        assertTrue(app.usuario.usuario().isEmpty() && app.repo.perfil().isEmpty() && app.entreno.perfil().isEmpty());
+        assertTrue("no vuelve a salir", actividad.getSharedPreferences("bienvenida", 0).getBoolean("vista", false));
+    }
+
+    @Test public void quienYaTieneDatosNoVeLaBienvenida() {
+        ((AppDePrueba) actividad.getApplication()).repo.guardar(new Perfil(new com.apkgym.domain.Altura(1.75), 75), new RegistroPeso(HOY, 80));
+        primeraVez();
+        assertNotNull(actividad.findViewById(R.id.tarjeta_entrenamiento));
+        assertEquals(View.VISIBLE, actividad.findViewById(R.id.navegacion).getVisibility());
+    }
+
+    @Test public void perfilDeUsuario() {
+        AppDePrueba app = (AppDePrueba) actividad.getApplication();
+        pulsar(R.id.abrir_configuracion);
+        assertEquals("Completa tu perfil", texto(R.id.usuario_nombre));
+        pulsar(R.id.tarjeta_usuario);
+        AlertDialog ventana = (AlertDialog) ShadowDialog.getLatestDialog();
+        ((EditText) ventana.findViewById(R.id.correo)).setText("ana@");
+        ((EditText) ventana.findViewById(R.id.estatura)).setText("165");
+        ((EditText) ventana.findViewById(R.id.edad)).setText("28");
+        ventana.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        esperar();
+        assertTrue(ventana.isShowing());
+        assertEquals("Escribe tu nombre.", String.valueOf(((TextInputLayout) ventana.findViewById(R.id.campo_nombre)).getError()));
+        assertTrue(((TextInputLayout) ventana.findViewById(R.id.campo_correo)).getError() != null);
+        assertEquals("con edad hace falta el sexo", View.VISIBLE, ventana.findViewById(R.id.sexo_error).getVisibility());
+        assertEquals("están todos", java.util.Locale.getISOCountries().length, Paises.CODIGOS.size());
+        ventana.findViewById(R.id.pais).performClick();
+        esperar();
+        AlertDialog paises = (AlertDialog) ShadowDialog.getLatestDialog();
+        android.widget.ListView lista = paises.findViewById(R.id.lista_paises);
+        assertEquals("todos y «Sin país»", Paises.CODIGOS.size() + 1, lista.getAdapter().getCount());
+        EditText buscar = paises.findViewById(R.id.buscar_pais);
+        buscar.setText("narnia");
+        assertEquals(View.VISIBLE, paises.findViewById(R.id.pais_sin_resultados).getVisibility());
+        buscar.setText("PERU");
+        assertEquals(1, lista.getAdapter().getCount());
+        assertEquals("Perú", lista.getAdapter().getItem(0));
+        lista.performItemClick(null, 0, 0);
+        esperar();
+        assertFalse(paises.isShowing());
+        assertEquals("Perú", textoDe(ventana, R.id.pais));
+        ventana.findViewById(R.id.mujer).performClick();
+        ((EditText) ventana.findViewById(R.id.nombre_usuario)).setText(" Ana ");
+        ((EditText) ventana.findViewById(R.id.apellido)).setText("Pérez");
+        ((EditText) ventana.findViewById(R.id.correo)).setText("ana@correo.com");
+        ventana.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        esperar();
+        assertFalse(ventana.isShowing());
+        assertEquals("Ana Pérez", texto(R.id.usuario_nombre));
+        assertEquals("AP", texto(R.id.usuario_iniciales));
+        assertEquals("28 años · 1.65 m · Perú", texto(R.id.usuario_datos));
+        assertEquals("sirve para las calorías", 28, app.comida.perfil.edad());
+        assertEquals("ana@correo.com", app.usuario.usuario().get().correo());
+
+        pulsar(R.id.volver);
+        assertTrue(texto(R.id.saludo).endsWith(", Ana"));
+        pulsar(R.id.tarjeta_peso);
+        assertEquals("Mi peso ya trae la estatura", "1.65", texto(R.id.altura));
     }
 
     @Test public void elegirColores() {
@@ -432,6 +581,68 @@ public class PantallasTest {
         assertEquals("Pendiente", ((TextView) ((LinearLayout) actividad.findViewById(R.id.comidas)).getChildAt(0).findViewById(R.id.comida_kcal)).getText().toString());
     }
 
+    @Test public void semanaDeComida() {
+        AppDePrueba app = (AppDePrueba) actividad.getApplication();
+        com.apkgym.domain.Alimento huevo = com.apkgym.domain.CatalogoAlimentos.buscar("huevo").get(0);
+        LocalDate ayer = HOY.minusDays(1); // hoy es lunes: ayer cae en la semana anterior
+        app.comida.agregar(Consumo.de(ayer, com.apkgym.domain.Comida.CENA, huevo, huevo.inicial().conCantidad(2)));
+        app.comida.agregar(Consumo.de(HOY, com.apkgym.domain.Comida.DESAYUNO, huevo, huevo.inicial()));
+        ((com.google.android.material.bottomnavigation.BottomNavigationView) actividad.findViewById(R.id.navegacion)).setSelectedItemId(R.id.nav_comida);
+        esperar();
+        assertEquals("sin meta también sale el total", "Hoy llevas", texto(R.id.total_etiqueta));
+        assertEquals("63", texto(R.id.total_kcal));
+        assertEquals("6", texto(R.id.total_proteina));
+        assertEquals("63 kcal · 6 g proteína", ((TextView) ((LinearLayout) actividad.findViewById(R.id.comidas)).getChildAt(0).findViewById(R.id.comida_kcal)).getText().toString());
+        assertEquals("Esta semana", texto(R.id.semana_titulo));
+        LinearLayout dias = actividad.findViewById(R.id.semana_dias);
+        assertTrue(dias.getChildAt(0).isSelected());
+        assertFalse("mañana no se puede elegir", dias.getChildAt(1).isEnabled());
+
+        pulsar(R.id.semana_anterior);
+        assertEquals("Del 14 dic al 20 dic", texto(R.id.semana_titulo));
+        dias.getChildAt(6).performClick();
+        esperar();
+        assertEquals("El domingo comiste", texto(R.id.total_etiqueta));
+        assertEquals("126", texto(R.id.total_kcal));
+        assertEquals("el agua es de hoy", View.GONE, actividad.findViewById(R.id.tarjeta_agua).getVisibility());
+        ((LinearLayout) actividad.findViewById(R.id.comidas)).getChildAt(0).findViewById(R.id.comida_agregar).performClick();
+        esperar();
+        AlertDialog alimentos = (AlertDialog) ShadowDialog.getLatestDialog();
+        ((EditText) alimentos.findViewById(R.id.buscar)).setText("huevo");
+        ((LinearLayout) alimentos.findViewById(R.id.lista_catalogo)).getChildAt(0).performClick();
+        esperar();
+        ((AlertDialog) ShadowDialog.getLatestDialog()).getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        esperar();
+        assertEquals("se anota en el día elegido", 2, app.comida.consumos(ayer).size());
+        assertEquals(1, app.comida.consumos(HOY).size());
+        pulsar(R.id.semana_siguiente);
+        assertEquals("Hoy llevas", texto(R.id.total_etiqueta));
+    }
+
+    @Test public void balanceConComidaYEntrenamiento() {
+        AppDePrueba app = (AppDePrueba) actividad.getApplication();
+        app.repo.guardar(new Perfil(new com.apkgym.domain.Altura(1.80), 75), new RegistroPeso(HOY.minusDays(2), 80));
+        var pollo = com.apkgym.domain.CatalogoAlimentos.conNombre("Arroz con pollo").orElseThrow();
+        for (int i = 0; i < 3; i++) app.comida.agregar(com.apkgym.domain.Consumo.de(HOY.minusDays(i), com.apkgym.domain.Comida.ALMUERZO, pollo, 4));
+        app.repo.guardar(new RegistroPeso(HOY, 79.8));
+        esperar();
+        pulsar(R.id.tarjeta_peso);
+        assertEquals("Calcula tu cambio aproximado", texto(R.id.balance_kg));
+        assertTrue(actividad.findViewById(R.id.balance).isClickable());
+
+        app.comida.guardar(new com.apkgym.domain.PerfilNutricion(com.apkgym.domain.PerfilNutricion.Sexo.HOMBRE, 30, java.util.OptionalInt.empty()));
+        actividad.findViewById(R.id.ver_dia).performClick();
+        actividad.findViewById(R.id.ver_mes).performClick();
+        actividad.findViewById(R.id.ver_dia).performClick();
+        esperar();
+        assertEquals("-0.1 kg", texto(R.id.balance_kg));
+        assertEquals("aprox. hoy", texto(R.id.balance_periodo));
+        assertEquals("0 kcal", texto(R.id.balance_entreno));
+        LinearLayout lista = actividad.findViewById(R.id.lista);
+        assertEquals("Comida y entreno: aprox. -0.1 kg", ((TextView) lista.getChildAt(0).findViewById(R.id.aproximado)).getText().toString());
+        assertEquals(View.GONE, lista.getChildAt(1).findViewById(R.id.aproximado).getVisibility());
+    }
+
     @Test public void marcarHechoYProgreso() {
         AppDePrueba app = (AppDePrueba) actividad.getApplication();
         app.entreno.guardar(new PerfilEntreno(PerfilEntreno.Disciplina.GYM, PerfilEntreno.Nivel.INTERMEDIO, 3,
@@ -460,6 +671,96 @@ public class PantallasTest {
         esperar();
         assertEquals(View.VISIBLE, actividad.findViewById(R.id.entreno_barras).getVisibility());
         assertEquals("en 30 días", texto(R.id.peso_cambio_nota));
+    }
+
+    private android.app.NotificationManager sistema() { return actividad.getSystemService(android.app.NotificationManager.class); }
+
+    private void permitirAvisos() { Shadows.shadowOf(sistema()).setNotificationsEnabled(true); }
+
+    private AppDePrueba app() { return (AppDePrueba) actividad.getApplication(); }
+
+    private void lunesConRutina() {
+        app().entreno.guardar(new PerfilEntreno(PerfilEntreno.Disciplina.GYM, PerfilEntreno.Nivel.INTERMEDIO, 3, PerfilEntreno.Objetivo.FUERZA, 60));
+        app().entreno.guardar(new Rutina(0, "Tirón", java.util.Set.of(java.time.DayOfWeek.MONDAY),
+                List.of(new Ejercicio("Dominadas", 4, 8, Ejercicio.Medida.REPETICIONES, OptionalDouble.empty()))));
+    }
+
+    private String titulo(android.app.Notification n) { return n.extras.getString(android.app.Notification.EXTRA_TITLE); }
+
+    private Long proximaRevision() {
+        var alarma = Shadows.shadowOf(actividad.getSystemService(android.app.AlarmManager.class)).peekNextScheduledAlarm();
+        return alarma == null ? null : alarma.getTriggerAtMs();
+    }
+
+    private long a(LocalDate dia, int hora) { return dia.atTime(hora, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(); }
+
+    @Test public void losAvisosVienenApagadosYSeEligeElMomento() {
+        permitirAvisos();
+        assertNull("sin activar nada no se programa", proximaRevision());
+        actividad.abrirConfiguracion();
+        esperar();
+        assertEquals(View.GONE, actividad.findViewById(R.id.avisos_momento).getVisibility());
+        actividad.findViewById(R.id.aviso_comida).performClick();
+        esperar();
+        assertTrue(Notificaciones.activa(actividad, com.apkgym.domain.Aviso.Tipo.COMIDA));
+        assertFalse("solo el que se tocó", Notificaciones.activa(actividad, com.apkgym.domain.Aviso.Tipo.PESAJE));
+        assertEquals(View.VISIBLE, actividad.findViewById(R.id.avisos_momento).getVisibility());
+        assertEquals("de noche si no elige", a(HOY, 20), (long) proximaRevision());
+        actividad.findViewById(R.id.momento_tarde).performClick();
+        esperar();
+        assertEquals(a(HOY, 14), (long) proximaRevision());
+        actividad.findViewById(R.id.momento_manana).performClick();
+        esperar();
+        assertEquals("las 8 ya pasaron: desde mañana", a(HOY.plusDays(1), 8), (long) proximaRevision());
+        actividad.findViewById(R.id.aviso_comida).performClick();
+        esperar();
+        assertNull("al apagarlo deja de programarse", proximaRevision());
+    }
+
+    @Test public void sinPermisoNoQuedaActivado() {
+        Shadows.shadowOf(sistema()).setNotificationsEnabled(false);
+        actividad.abrirConfiguracion();
+        esperar();
+        actividad.findViewById(R.id.aviso_entreno).performClick();
+        esperar();
+        assertFalse(Notificaciones.activa(actividad, com.apkgym.domain.Aviso.Tipo.ENTRENAMIENTO));
+        assertFalse(((android.widget.CompoundButton) actividad.findViewById(R.id.aviso_entreno).findViewById(R.id.interruptor)).isChecked());
+    }
+
+    @Test public void yaTermineMarcaSoloElDiaDelAviso() {
+        permitirAvisos();
+        lunesConRutina();
+        for (var t : com.apkgym.domain.Aviso.Tipo.values()) Notificaciones.activar(actividad, t, true, app().container.reloj);
+        AvisosReceiver.revisar(actividad, app().container);
+        assertEquals("entrenamiento y comida; sin pesos no hay pesaje", 2, Shadows.shadowOf(sistema()).size());
+        android.app.Notification n = Shadows.shadowOf(sistema()).getNotification(0);
+        assertEquals("¿Terminaste Tirón?", titulo(n));
+        assertEquals("Ya terminé", n.actions[0].title.toString());
+        assertEquals("el dibujo se puede armar fuera de la app", View.VISIBLE,
+                n.contentView.apply(actividad, new android.widget.FrameLayout(actividad)).findViewById(R.id.anima_entreno).getVisibility());
+        assertEquals("una sola vez al día", a(HOY.plusDays(1), 20), (long) proximaRevision());
+
+        AvisosReceiver.terminar(actividad, app().container, HOY.minusDays(1).toString());
+        assertTrue("el aviso de ayer no marca hoy", app().entreno.sesiones(HOY, HOY).isEmpty());
+        AvisosReceiver.terminar(actividad, app().container, HOY.toString());
+        assertEquals(1, app().entreno.sesiones(HOY, HOY).size());
+        assertEquals("Entrenamiento terminado", titulo(Shadows.shadowOf(sistema()).getNotification(0)));
+    }
+
+    @Test public void tocarElAvisoAbreSuPantalla() {
+        Class<?>[] pantallas = {EntrenoFragment.class, ComidaFragment.class, PesoFragment.class};
+        for (var t : com.apkgym.domain.Aviso.Tipo.values()) {
+            actividad.onNewIntent(new android.content.Intent().putExtra(MainActivity.DESTINO, t.name()));
+            esperar();
+            assertEquals(pantallas[t.ordinal()], actividad.getSupportFragmentManager().findFragmentById(R.id.contenido).getClass());
+        }
+    }
+
+    @Test public void losEjerciciosNuevosTienenSusDosFotos() throws Exception {
+        for (String n : List.of("Curl femoral", "Curl femoral acostado", "Curl femoral sentado", "Prensa para femoral",
+                "Tríceps con barra sobre la cabeza", "Tríceps en polea sobre la cabeza")) {
+            for (int i = 0; i < 2; i++) actividad.getAssets().open(FotosEjercicio.ruta(n, i)).close();
+        }
     }
 
     @Test public void cadaAlimentoTieneFotoYCredito() throws Exception {

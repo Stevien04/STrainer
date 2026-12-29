@@ -13,6 +13,7 @@ import java.util.EnumSet;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -39,6 +40,103 @@ public final class Catalogo {
     }
 
     private static final List<Base> TODOS = new ArrayList<>();
+
+    /** Nombres que tuvo un ejercicio en versiones anteriores: las rutinas guardadas los siguen usando. */
+    private static final Map<String, String> ANTES = Map.of("curl femoral", "Curl femoral acostado");
+
+    /** Cómo se llaman en inglés, en minúsculas, para el buscador. */
+    private static final Map<String, String> INGLES = Map.ofEntries(
+            Map.entry("Press banca", "barbell bench press"),
+            Map.entry("Press inclinado con barra", "incline barbell bench press"),
+            Map.entry("Press declinado con barra", "decline barbell bench press"),
+            Map.entry("Press con mancuernas", "dumbbell bench press"),
+            Map.entry("Press inclinado con mancuernas", "incline dumbbell bench press"),
+            Map.entry("Aperturas con mancuernas", "dumbbell fly flyes"),
+            Map.entry("Press de pecho en máquina", "machine chest press"),
+            Map.entry("Press inclinado en máquina", "incline machine chest press"),
+            Map.entry("Contractora (pec deck)", "butterfly machine fly"),
+            Map.entry("Cruce de poleas", "cable crossover fly"),
+            Map.entry("Aperturas en polea baja", "low cable crossover fly"),
+            Map.entry("Flexiones", "push up pushups"),
+            Map.entry("Flexiones declinadas", "decline push up pushups"),
+            Map.entry("Fondos en paralelas", "dips"),
+            Map.entry("Dominadas", "pull up pullups"),
+            Map.entry("Dominadas supinas", "chin up chinups"),
+            Map.entry("Remo invertido", "inverted row"),
+            Map.entry("Jalón al pecho", "lat pulldown"),
+            Map.entry("Jalón con agarre cerrado", "close grip lat pulldown"),
+            Map.entry("Remo en polea baja", "seated cable row"),
+            Map.entry("Pullover en polea", "cable straight arm pulldown"),
+            Map.entry("Remo con barra", "barbell bent over row"),
+            Map.entry("Peso muerto", "barbell deadlift"),
+            Map.entry("Remo con mancuerna", "one arm dumbbell row"),
+            Map.entry("Remo en máquina", "machine row"),
+            Map.entry("Dominadas asistidas", "assisted pull up pullups"),
+            Map.entry("Hiperextensiones", "back extension hyperextension"),
+            Map.entry("Sentadilla", "barbell back squat"),
+            Map.entry("Sentadilla frontal", "barbell front squat"),
+            Map.entry("Peso muerto rumano", "romanian deadlift rdl"),
+            Map.entry("Hip thrust", "barbell empuje de cadera"),
+            Map.entry("Prensa de piernas", "leg press"),
+            Map.entry("Sentadilla hack", "hack squat"),
+            Map.entry("Extensión de cuádriceps", "leg extension"),
+            Map.entry("Curl femoral acostado", "lying leg curl hamstring"),
+            Map.entry("Curl femoral sentado", "seated leg curl hamstring"),
+            Map.entry("Prensa para femoral", "high foot leg press hamstring en prensa"),
+            Map.entry("Abductores en máquina", "hip abductor abduction machine"),
+            Map.entry("Elevación de talones", "calf raise pantorrillas"),
+            Map.entry("Zancadas", "dumbbell lunges"),
+            Map.entry("Sentadilla búlgara", "bulgarian split squat"),
+            Map.entry("Sentadilla goblet", "goblet squat"),
+            Map.entry("Sentadilla sin peso", "bodyweight air squat"),
+            Map.entry("Sentadilla a una pierna (pistol)", "pistol squat"),
+            Map.entry("Saltos al cajón", "box jump"),
+            Map.entry("Press militar", "barbell overhead shoulder press"),
+            Map.entry("Press de hombro con mancuernas", "dumbbell overhead shoulder press"),
+            Map.entry("Elevaciones laterales", "dumbbell lateral raise"),
+            Map.entry("Elevaciones frontales", "dumbbell front raise"),
+            Map.entry("Pájaros (deltoide posterior)", "rear delt fly dumbbell"),
+            Map.entry("Encogimientos", "dumbbell shrugs"),
+            Map.entry("Press de hombro en máquina", "machine shoulder press"),
+            Map.entry("Deltoide posterior en máquina", "rear delt machine fly"),
+            Map.entry("Elevaciones laterales en polea", "cable lateral raise"),
+            Map.entry("Flexiones pica", "pike push up pushups"),
+            Map.entry("Pino contra la pared", "wall handstand"),
+            Map.entry("Curl con barra", "barbell curl biceps"),
+            Map.entry("Curl en banco Scott", "preacher curl biceps"),
+            Map.entry("Press francés", "skullcrusher lying triceps extension barbell"),
+            Map.entry("Tríceps con barra sobre la cabeza", "overhead barbell triceps extension"),
+            Map.entry("Press banca agarre cerrado", "close grip bench press"),
+            Map.entry("Curl con mancuernas", "dumbbell curl biceps"),
+            Map.entry("Curl martillo", "hammer curl dumbbell biceps"),
+            Map.entry("Curl concentrado", "concentration curl biceps"),
+            Map.entry("Extensión de tríceps sobre la cabeza", "overhead dumbbell triceps extension con mancuerna"),
+            Map.entry("Curl en polea", "cable curl biceps"),
+            Map.entry("Extensión de tríceps en polea", "cable triceps pushdown"),
+            Map.entry("Tríceps con cuerda", "cable rope triceps pushdown"),
+            Map.entry("Tríceps en polea sobre la cabeza", "overhead cable rope triceps extension"),
+            Map.entry("Fondos en banco", "bench dips"),
+            Map.entry("Flexiones diamante", "diamond push up pushups"),
+            Map.entry("Plancha", "plank"),
+            Map.entry("Plancha lateral", "side plank"),
+            Map.entry("Elevación de piernas colgado", "hanging leg raise"),
+            Map.entry("Giros rusos", "russian twist"),
+            Map.entry("Rueda abdominal", "ab wheel rollout"),
+            Map.entry("Crunch en polea", "cable crunch"),
+            Map.entry("Cinta de correr", "treadmill running"),
+            Map.entry("Bicicleta estática", "stationary bike"),
+            Map.entry("Elíptica", "elliptical"),
+            Map.entry("Remo ergómetro", "rowing machine"),
+            Map.entry("Escaladora", "stair climber stairmaster"),
+            Map.entry("Saltar la cuerda", "jump rope"),
+            Map.entry("Correr al aire libre", "outdoor running"),
+            Map.entry("Burpees", "burpee"),
+            Map.entry("Crol", "freestyle front crawl"),
+            Map.entry("Nado de espalda", "backstroke"),
+            Map.entry("Braza", "breaststroke"),
+            Map.entry("Mariposa", "butterfly stroke"),
+            Map.entry("Estilos combinados", "medley"),
+            Map.entry("Patada con tabla", "kickboard kick"));
 
     private static Set<Musculo> m(Musculo... ms) { return ms.length == 0 ? EnumSet.noneOf(Musculo.class) : EnumSet.copyOf(Arrays.asList(ms)); }
 
@@ -156,9 +254,15 @@ public final class Catalogo {
         e(g, MAQUINA, REPETICIONES, "Extensión de cuádriceps", m(CUADRICEPS), m(),
                 "Siéntate con el rodillo sobre los tobillos | Estira las piernas por completo | Baja despacio",
                 "Aprieta un segundo arriba.");
-        e(g, MAQUINA, REPETICIONES, "Curl femoral", m(ISQUIOS), m(GEMELOS),
-                "Acuéstate o siéntate con el rodillo sobre los tobillos | Dobla las rodillas llevando los talones hacia los glúteos | Regresa despacio",
-                "No levantes la cadera del asiento.");
+        e(g, MAQUINA, REPETICIONES, "Curl femoral acostado", m(ISQUIOS), m(GEMELOS),
+                "Acuéstate boca abajo con el rodillo sobre los tobillos | Dobla las rodillas llevando los talones hacia los glúteos | Regresa despacio",
+                "No levantes la cadera del banco.");
+        e(g, MAQUINA, REPETICIONES, "Curl femoral sentado", m(ISQUIOS), m(GEMELOS),
+                "Siéntate con la espalda apoyada, los tobillos sobre el rodillo y el seguro encima de los muslos | Dobla las rodillas llevando los talones hacia abajo y atrás | Regresa despacio hasta casi estirar las piernas",
+                "Alinea las rodillas con el eje de la máquina.");
+        e(g, MAQUINA, REPETICIONES, "Prensa para femoral", m(ISQUIOS, GLUTEO), m(CUADRICEPS),
+                "Apoya los pies en la parte alta de la plataforma, algo más abiertos que los hombros | Baja despacio mientras la espalda baja siga apoyada | Empuja con los talones sin bloquear las rodillas",
+                "Es la prensa de la foto, pero con los pies más arriba: así trabajan más el femoral y el glúteo.");
         e(g, MAQUINA, REPETICIONES, "Abductores en máquina", m(GLUTEO), m(),
                 "Siéntate con las almohadillas por fuera de las rodillas | Abre las piernas | Ciérralas despacio",
                 "Inclinarte un poco adelante trabaja más el glúteo.");
@@ -232,6 +336,9 @@ public final class Catalogo {
         e(g, BARRA, REPETICIONES, "Press francés", m(TRICEPS), m(),
                 "Acuéstate con la barra sobre la frente y los brazos verticales | Baja la barra doblando solo los codos | Estira los brazos",
                 "Los codos apuntan al techo todo el tiempo.");
+        e(g, BARRA, REPETICIONES, "Tríceps con barra sobre la cabeza", m(TRICEPS), m(DELTOIDES),
+                "De pie, sube la barra sobre la cabeza con las manos algo más juntas que los hombros | Bájala por detrás de la cabeza doblando solo los codos | Estira los brazos",
+                "Aprieta el abdomen para no arquear la espalda.");
         e(g, BARRA, REPETICIONES, "Press banca agarre cerrado", m(TRICEPS), m(PECTORAL, DELTOIDES),
                 "Acuéstate y toma la barra al ancho de los hombros | Baja la barra al pecho con los codos pegados | Empuja hasta estirar",
                 "No juntes demasiado las manos: cuida las muñecas.");
@@ -256,6 +363,9 @@ public final class Catalogo {
         e(g, POLEA, REPETICIONES, "Tríceps con cuerda", m(TRICEPS), m(),
                 "Toma la cuerda de la polea alta | Empuja hacia abajo separando las manos al final | Sube despacio",
                 "Separar la cuerda abajo aprieta más el tríceps.");
+        e(g, POLEA, REPETICIONES, "Tríceps en polea sobre la cabeza", m(TRICEPS), m(),
+                "De espaldas a la polea, toma la cuerda por detrás de la cabeza y da un paso al frente | Estira los brazos hacia adelante y arriba | Regresa despacio doblando solo los codos",
+                "Los codos quedan quietos, cerca de la cabeza.");
         e(g, PESO_CORPORAL, REPETICIONES, "Fondos en banco", m(TRICEPS), m(PECTORAL, DELTOIDES),
                 "Apoya las manos en un banco detrás de ti y las piernas al frente | Baja doblando los codos hasta 90 grados | Empuja hasta estirar",
                 "Con las rodillas dobladas es más fácil.");
@@ -347,9 +457,12 @@ public final class Catalogo {
 
     /** El del catálogo con ese nombre exacto, si existe. */
     public static Optional<Base> conNombre(String nombre) {
-        String buscado = plano(nombre);
+        String plano = plano(nombre);
+        String buscado = plano(ANTES.getOrDefault(plano, nombre));
         return TODOS.stream().filter(b -> plano(b.nombre()).equals(buscado)).findFirst();
     }
+
+    static Set<String> conNombreEnIngles() { return INGLES.keySet(); }
 
     /** El grupo con el que conviene abrir el catálogo. */
     public static Grupo grupoInicial(PerfilEntreno.Disciplina disciplina) {
@@ -366,13 +479,27 @@ public final class Catalogo {
         return lista;
     }
 
-    /** Busca en todo el catálogo sin importar tildes ni mayúsculas. */
+    /**
+     * Busca por palabras en todo el catálogo, en español o por el nombre en inglés, sin importar tildes ni mayúsculas.
+     * Primero los que coinciden por su nombre en español.
+     */
     public static List<Base> buscar(String texto) {
         String buscado = plano(texto);
-        List<Base> lista = new ArrayList<>();
-        if (buscado.isEmpty()) return lista;
-        for (Base b : TODOS) if (plano(b.nombre()).contains(buscado)) lista.add(b);
-        return lista;
+        List<Base> porNombre = new ArrayList<>(), enIngles = new ArrayList<>();
+        if (buscado.isEmpty()) return porNombre;
+        String[] palabras = buscado.split("[\\s-]+");
+        for (Base b : TODOS) {
+            String nombre = plano(b.nombre());
+            if (contiene(nombre, palabras)) porNombre.add(b);
+            else if (contiene(nombre + " " + INGLES.getOrDefault(b.nombre(), ""), palabras)) enIngles.add(b);
+        }
+        porNombre.addAll(enIngles);
+        return porNombre;
+    }
+
+    private static boolean contiene(String nombre, String[] palabras) {
+        for (String p : palabras) if (!nombre.contains(p)) return false;
+        return true;
     }
 
     public static String plano(String texto) {

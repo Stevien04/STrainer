@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La pesa sube dos veces y descansa. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="40dp" android:height="40dp" android:viewportWidth="24" android:viewportHeight="24">
+            <group android:name="pesa" android:pivotX="12" android:pivotY="12"><path android:pathData="M7,6 v12 M17,6 v12 M3.5,9 v6 M20.5,9 v6 M7,12 h10" android:strokeColor="@color/cian_profundo" android:strokeWidth="1.75" android:strokeLineCap="round" android:strokeLineJoin="round" /></group>
+        </vector>
+    </aapt:attr>
+    <target android:name="pesa"><aapt:attr name="android:animation">
+        <objectAnimator android:duration="2400" android:repeatCount="infinite" android:interpolator="@android:interpolator/linear">
+            <propertyValuesHolder android:propertyName="translateY"><keyframe android:fraction="0" android:value="0" /><keyframe android:fraction="0.17" android:value="-4" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="0.34" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="0.51" android:value="-4" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="0.68" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="1" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" /></propertyValuesHolder>
+            <propertyValuesHolder android:propertyName="rotation"><keyframe android:fraction="0" android:value="0" /><keyframe android:fraction="0.17" android:value="-7" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="0.34" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="0.51" android:value="7" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="0.68" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="1" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" /></propertyValuesHolder>
+        </objectAnimator>
+    </aapt:attr></target>
+</animated-vector>

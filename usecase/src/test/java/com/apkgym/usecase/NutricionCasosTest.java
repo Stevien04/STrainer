@@ -64,6 +64,22 @@ public class NutricionCasosTest {
     private final PesoEnMemoria peso = new PesoEnMemoria();
     private final Nutricion casos = new Nutricion(repo, peso, new EntrenamientoTest.EntrenoEnMemoria(), reloj);
 
+    @Test public void cadaDiaConSuSemana() {
+        LocalDate hoy = LocalDate.of(2026, 12, 21), domingo = hoy.minusDays(1); // hoy es lunes
+        com.apkgym.domain.Alimento huevo = CatalogoAlimentos.buscar("huevo").get(0);
+        casos.agregar(domingo, Comida.CENA, huevo, huevo.inicial());
+        casos.agregar(hoy.plusDays(3), Comida.DESAYUNO, huevo, huevo.inicial());
+        assertEquals("un día futuro se anota hoy", 1, repo.consumos(hoy).size());
+
+        DiaComida d = casos.dia(domingo);
+        assertFalse(d.esHoy());
+        assertEquals(LocalDate.of(2026, 12, 14), d.lunes());
+        assertEquals(java.util.Set.of(domingo), d.semana().keySet());
+        assertTrue(d.resumen().anotada(Comida.CENA));
+        assertTrue(casos.dia(hoy.plusDays(9)).esHoy());
+        assertEquals(java.util.Set.of(hoy), casos.dia(hoy).semana().keySet());
+    }
+
     @Test public void sinPesoNoHayMetaYElAguaUsaOchoVasos() {
         repo.guardar(new PerfilNutricion(PerfilNutricion.Sexo.MUJER, 25, OptionalInt.empty()));
         ResumenComida r = casos.resumen();
@@ -84,9 +100,9 @@ public class NutricionCasosTest {
         repo.guardar(new PerfilNutricion(PerfilNutricion.Sexo.HOMBRE, 28, OptionalInt.empty()));
         var huevo = CatalogoAlimentos.conNombre("Huevo").orElseThrow();
         var avena = CatalogoAlimentos.conNombre("Avena en hojuelas").orElseThrow();
-        assertTrue(casos.agregar(Comida.DESAYUNO, huevo, huevo.inicial().conForma(2).conCantidad(2)));
-        assertTrue(casos.agregar(Comida.DESAYUNO, avena, avena.inicial()));
-        assertFalse("opción que no existe", casos.agregar(Comida.CENA, avena, avena.inicial().conModo(3)));
+        assertTrue(casos.agregar(casos.hoy(), Comida.DESAYUNO, huevo, huevo.inicial().conForma(2).conCantidad(2)));
+        assertTrue(casos.agregar(casos.hoy(), Comida.DESAYUNO, avena, avena.inicial()));
+        assertFalse("opción que no existe", casos.agregar(casos.hoy(), Comida.CENA, avena, avena.inicial().conModo(3)));
 
         ResumenComida r = casos.resumen();
         assertFalse(r.faltaPeso());

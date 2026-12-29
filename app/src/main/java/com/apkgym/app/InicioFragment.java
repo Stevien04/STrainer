@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.apkgym.app.databinding.FragmentInicioBinding;
 import com.apkgym.domain.RegistroPeso;
 import com.apkgym.domain.Rutina;
+import com.apkgym.usecase.DatosUsuario;
 import com.apkgym.usecase.ResumenEntreno;
 import com.apkgym.usecase.ResumenPeso;
 import com.apkgym.usecase.ResumenComida;
@@ -24,6 +25,7 @@ public class InicioFragment extends Fragment {
     private FragmentInicioBinding vista;
     private PesoViewModel modelo;
     private ComidaViewModel comida;
+    private UsuarioViewModel usuario;
 
     public InicioFragment() { super(R.layout.fragment_inicio); }
 
@@ -38,6 +40,8 @@ public class InicioFragment extends Fragment {
         vista.tarjetaEntrenamiento.setOnClickListener(v -> actividad.abrirRutinas());
         vista.tarjetaComida.setOnClickListener(v -> actividad.abrirComida());
         comida = new ViewModelProvider(requireActivity()).get(ComidaViewModel.class);
+        usuario = new ViewModelProvider(requireActivity()).get(UsuarioViewModel.class);
+        usuario.datos().observe(getViewLifecycleOwner(), this::saludar);
         comida.resumen().observe(getViewLifecycleOwner(), this::mostrarComida);
 
         if (!entradaVista) {
@@ -57,12 +61,18 @@ public class InicioFragment extends Fragment {
 
     @Override public void onResume() {
         super.onResume();
-        int hora = LocalTime.now().getHour();
-        vista.saludo.setText(hora >= 5 && hora < 12 ? R.string.buenos_dias
-                : hora >= 12 && hora < 20 ? R.string.buenas_tardes : R.string.buenas_noches);
+        saludar(usuario.datos().getValue());
         vista.fecha.setText(Formato.mayuscula(Formato.fecha(modelo.hoy(), "EEEE, d 'de' MMMM")));
         modelo.cargar();
         comida.cargar();
+        usuario.cargar();
+    }
+
+    private void saludar(@Nullable DatosUsuario.Datos d) {
+        int hora = LocalTime.now().getHour();
+        String saludo = getString(hora >= 5 && hora < 12 ? R.string.buenos_dias
+                : hora >= 12 && hora < 20 ? R.string.buenas_tardes : R.string.buenas_noches);
+        vista.saludo.setText(d == null || d.usuario().isEmpty() ? saludo : getString(R.string.saludo_nombre, saludo, d.usuario().get().nombre()));
     }
 
     @Override public void onDestroyView() {

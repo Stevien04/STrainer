@@ -3,9 +3,12 @@
     <style name="Tema.Gym" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/cian_profundo</item>
         <item name="colorOnPrimary">@color/sobre_principal</item>
+        <item name="colorSecondary">@color/cian_profundo</item>
+        <item name="colorControlActivated">@color/cian_profundo</item>
         <item name="colorSecondaryContainer">@color/nav_activo</item>
         <item name="colorOnSecondaryContainer">@color/tinta</item>
         <item name="colorSurface">@color/superficie</item>
+        <item name="colorSurfaceContainer">@color/pista</item>
         <item name="colorSurfaceContainerHigh">@color/superficie</item>
         <item name="colorOnSurface">@color/tinta</item>
         <item name="colorOnSurfaceVariant">@color/tinta_suave</item>
@@ -72,6 +75,15 @@
     <style name="Dato" parent="Fila">
         <item name="android:paddingTop">8dp</item>
         <item name="android:paddingBottom">8dp</item>
+    </style>
+
+    <style name="AnimaAviso" parent="android:Widget.ProgressBar">
+        <item name="android:minWidth">0dp</item>
+        <item name="android:maxWidth">56dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:maxHeight">56dp</item>
+        <item name="android:indeterminateOnly">true</item>
+        <item name="android:importantForAccessibility">no</item>
     </style>
 
     <style name="Miniatura"><item name="cornerFamily">rounded</item><item name="cornerSize">14dp</item></style>

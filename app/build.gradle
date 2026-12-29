@@ -7,8 +7,8 @@ android {
         applicationId = 'com.apkgym.app'
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = '1.0'
+        versionCode = 7
+        versionName = '0.07'
     }
     buildFeatures { viewBinding = true }
     compileOptions {

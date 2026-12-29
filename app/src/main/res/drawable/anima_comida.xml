@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Un plato caliente: el vapor sube y se renueva. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="40dp" android:height="40dp" android:viewportWidth="24" android:viewportHeight="24">
+            <group android:name="plato"><path android:pathData="M3.5,13 h17 a8.5,7 0 0 1 -17,0 z M9,20.5 h6" android:strokeColor="@color/cian_profundo" android:strokeWidth="1.75" android:strokeLineCap="round" android:strokeLineJoin="round" /></group>
+            <path android:name="vapor1" android:pathData="M8.5,10 c-1.2,-1.2 1.2,-2.4 0,-3.6 c-1.2,-1.2 1.2,-2.4 0,-3.4" android:strokeColor="@color/cian_profundo" android:strokeWidth="1.75" android:strokeLineCap="round" android:strokeLineJoin="round" />
+            <path android:name="vapor2" android:pathData="M12,10 c-1.2,-1.2 1.2,-2.4 0,-3.6 c-1.2,-1.2 1.2,-2.4 0,-3.4" android:strokeColor="@color/cian_profundo" android:strokeWidth="1.75" android:strokeLineCap="round" android:strokeLineJoin="round" />
+            <path android:name="vapor3" android:pathData="M15.5,10 c-1.2,-1.2 1.2,-2.4 0,-3.6 c-1.2,-1.2 1.2,-2.4 0,-3.4" android:strokeColor="@color/cian_profundo" android:strokeWidth="1.75" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        </vector>
+    </aapt:attr>
+    <target android:name="vapor1"><aapt:attr name="android:animation">
+        <objectAnimator android:duration="2400" android:repeatCount="infinite" android:interpolator="@android:interpolator/linear">
+            <propertyValuesHolder android:propertyName="trimPathEnd"><keyframe android:fraction="0" android:value="1" /><keyframe android:fraction="0.02" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="0.021" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="0.42" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="1" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" /></propertyValuesHolder>
+            <propertyValuesHolder android:propertyName="strokeAlpha"><keyframe android:fraction="0" android:value="1" /><keyframe android:fraction="0.02" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="0.42" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="1" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" /></propertyValuesHolder>
+        </objectAnimator>
+    </aapt:attr></target>
+    <target android:name="vapor2"><aapt:attr name="android:animation">
+        <objectAnimator android:duration="2400" android:repeatCount="infinite" android:interpolator="@android:interpolator/linear">
+            <propertyValuesHolder android:propertyName="trimPathEnd"><keyframe android:fraction="0" android:value="1" /><keyframe android:fraction="0.1" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="0.101" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="0.5" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="1" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" /></propertyValuesHolder>
+            <propertyValuesHolder android:propertyName="strokeAlpha"><keyframe android:fraction="0" android:value="1" /><keyframe android:fraction="0.1" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="0.5" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="1" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" /></propertyValuesHolder>
+        </objectAnimator>
+    </aapt:attr></target>
+    <target android:name="vapor3"><aapt:attr name="android:animation">
+        <objectAnimator android:duration="2400" android:repeatCount="infinite" android:interpolator="@android:interpolator/linear">
+            <propertyValuesHolder android:propertyName="trimPathEnd"><keyframe android:fraction="0" android:value="1" /><keyframe android:fraction="0.18" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="0.181" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="0.58" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="1" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" /></propertyValuesHolder>
+            <propertyValuesHolder android:propertyName="strokeAlpha"><keyframe android:fraction="0" android:value="1" /><keyframe android:fraction="0.18" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="0.58" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="1" android:value="1" android:interpolator="@android:interpolator/fast_out_slow_in" /></propertyValuesHolder>
+        </objectAnimator>
+    </aapt:attr></target>
+</animated-vector>

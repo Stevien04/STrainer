@@ -3,7 +3,10 @@
     style="@style/Fila"
     android:background="?attr/selectableItemBackground"
     android:minHeight="48dp">
-    <TextView android:id="@+id/nombre" style="@style/Texto" android:layout_width="0dp" android:layout_weight="1" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingVertical="6dp">
+        <TextView android:id="@+id/nombre" style="@style/Texto" />
+        <TextView android:id="@+id/aproximado" style="@style/Texto.Suave" android:textSize="13sp" android:visibility="gone" />
+    </LinearLayout>
     <TextView android:id="@+id/kg" style="@style/Texto.Medio" android:fontFeatureSettings="tnum" />
     <TextView android:id="@+id/cambio" style="@style/Texto.Suave" android:layout_width="56dp" android:fontFeatureSettings="tnum" android:gravity="end" />
 </LinearLayout>

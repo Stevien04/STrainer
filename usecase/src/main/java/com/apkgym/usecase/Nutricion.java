@@ -10,7 +10,9 @@ import com.apkgym.domain.Perfil;
 import com.apkgym.domain.PerfilNutricion;
 import com.apkgym.domain.RegistroPeso;
 import java.time.Clock;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -33,8 +35,24 @@ public final class Nutricion {
         this.reloj = reloj;
     }
 
-    public ResumenComida resumen() {
+    public ResumenComida resumen() { return resumen(LocalDate.now(reloj)); }
+
+    /** El día elegido con su semana. Un día que aún no llega se trata como hoy. */
+    public DiaComida dia(LocalDate elegido) {
+        LocalDate hoy = LocalDate.now(reloj), fecha = noFuturo(elegido);
+        LocalDate lunes = fecha.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        return new DiaComida(resumen(fecha), hoy, lunes, Map.copyOf(repositorio.totalesPorDia(lunes, lunes.plusDays(6))));
+    }
+
+    public LocalDate hoy() { return LocalDate.now(reloj); }
+
+    private LocalDate noFuturo(LocalDate fecha) {
         LocalDate hoy = LocalDate.now(reloj);
+        return fecha.isAfter(hoy) ? hoy : fecha;
+    }
+
+    /** La meta y el agua son siempre las actuales: no se guarda cuáles tenía cada día. */
+    private ResumenComida resumen(LocalDate fecha) {
         Optional<PerfilNutricion> perfil = repositorio.perfil();
         Optional<Perfil> perfilPeso = peso.perfil();
         List<RegistroPeso> registros = peso.registros();
@@ -49,7 +67,7 @@ public final class Nutricion {
         Map<Comida, List<Consumo>> porComida = new EnumMap<>(Comida.class);
         for (Comida c : Comida.values()) porComida.put(c, new ArrayList<>());
         Nutrientes total = Nutrientes.CERO;
-        List<Consumo> anotados = repositorio.consumos(hoy);
+        List<Consumo> anotados = repositorio.consumos(fecha);
         for (Consumo c : anotados) {
             porComida.get(c.comida()).add(c);
             total = total.mas(c.nutrientes());
@@ -58,16 +76,16 @@ public final class Nutricion {
 
         int metaVasos = registros.isEmpty() ? MetaNutricion.VASOS_POR_DEFECTO
                 : MetaNutricion.vasosAlDia(registros.get(registros.size() - 1).kg(), entreno.perfil().isPresent());
-        return new ResumenComida(hoy, perfil, meta, faltaPeso, Map.copyOf(porComida), total, Consumo.margenKcal(anotados),
-                repositorio.vasos(hoy), metaVasos, repositorio.recientes(RECIENTES));
+        return new ResumenComida(fecha, perfil, meta, faltaPeso, Map.copyOf(porComida), total, Consumo.margenKcal(anotados),
+                repositorio.vasos(fecha), metaVasos, repositorio.recientes(RECIENTES));
     }
 
     public void guardarPerfil(PerfilNutricion perfil) { repositorio.guardar(perfil); }
 
     /** Falso si el alimento no tiene esas opciones; entonces no guarda nada. */
-    public boolean agregar(Comida comida, Alimento alimento, Eleccion eleccion) {
+    public boolean agregar(LocalDate fecha, Comida comida, Alimento alimento, Eleccion eleccion) {
         if (!alimento.admite(eleccion)) return false;
-        repositorio.agregar(Consumo.de(LocalDate.now(reloj), comida, alimento, eleccion));
+        repositorio.agregar(Consumo.de(noFuturo(fecha), comida, alimento, eleccion));
         return true;
     }
 

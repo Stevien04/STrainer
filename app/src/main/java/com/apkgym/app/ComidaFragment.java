@@ -7,6 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import com.apkgym.app.databinding.DiaComidaBinding;
 import com.apkgym.app.databinding.FilaConsumoBinding;
 import com.apkgym.app.databinding.FilaSnackBinding;
 import com.apkgym.app.databinding.FragmentComidaBinding;
@@ -17,14 +18,17 @@ import com.apkgym.domain.Consumo;
 import com.apkgym.domain.Eleccion;
 import com.apkgym.domain.MetaNutricion;
 import com.apkgym.domain.Nutrientes;
+import com.apkgym.usecase.DiaComida;
 import com.apkgym.usecase.ResumenComida;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import java.time.LocalDate;
 import java.util.List;
 
-/** La comida de hoy contra la meta del día, y el agua que toca tomar. */
+/** La comida del día elegido contra la meta, su semana y el agua que toca tomar hoy. */
 public class ComidaFragment extends Fragment {
     private FragmentComidaBinding vista;
     private ComidaViewModel modelo;
+    private DiaComida dia;
 
     public ComidaFragment() { super(R.layout.fragment_comida); }
 
@@ -35,7 +39,15 @@ public class ComidaFragment extends Fragment {
         vista.macroCarbos.macroNombre.setText(R.string.carbos);
         vista.macroGrasa.macroNombre.setText(R.string.grasa);
         ((LinearLayout.LayoutParams) vista.macroGrasa.getRoot().getLayoutParams()).setMarginEnd(0);
-        modelo.resumen().observe(getViewLifecycleOwner(), this::mostrar);
+        vista.semanaAnterior.setOnClickListener(v -> moverSemana(-7));
+        vista.semanaSiguiente.setOnClickListener(v -> moverSemana(7));
+        modelo.dia().observe(getViewLifecycleOwner(), this::mostrar);
+    }
+
+    /** Al entrar en la pestaña se empieza por hoy. */
+    @Override public void onCreate(@Nullable Bundle estado) {
+        super.onCreate(estado);
+        if (estado == null) new ViewModelProvider(requireActivity()).get(ComidaViewModel.class).elegir(null);
     }
 
     @Override public void onResume() {
@@ -48,12 +60,52 @@ public class ComidaFragment extends Fragment {
         vista = null;
     }
 
-    private void mostrar(ResumenComida r) {
+    private void moverSemana(int dias) {
+        DiaComida d = modelo.dia().getValue();
+        if (d != null) modelo.elegir(d.resumen().fecha().plusDays(dias));
+    }
+
+    private void mostrar(DiaComida d) {
+        ResumenComida r = d.resumen();
+        dia = d;
+        mostrarSemana(d);
+        vista.tarjetaAgua.setVisibility(d.esHoy() ? View.VISIBLE : View.GONE);
         vista.comidaFecha.setText(Formato.mayuscula(Formato.fecha(r.fecha(), "EEEE, d 'de' MMMM")));
         mostrarMeta(r);
         mostrarAgua(r);
         vista.comidas.removeAllViews();
         for (Comida c : Comida.values()) mostrarComida(r, c);
+    }
+
+    /** Como los entrenamientos: círculo lleno si anotaste comida, con borde si es hoy y falta, gris si no hay nada. */
+    private void mostrarSemana(DiaComida d) {
+        boolean actual = !d.lunes().plusDays(6).isBefore(d.hoy());
+        vista.semanaTitulo.setText(actual ? getString(R.string.semana_actual)
+                : getString(R.string.semana_entre, Formato.fecha(d.lunes(), "d MMM"), Formato.fecha(d.lunes().plusDays(6), "d MMM")));
+        vista.semanaSiguiente.setVisibility(actual ? View.INVISIBLE : View.VISIBLE);
+        vista.semanaDias.removeAllViews();
+        for (int i = 0; i < 7; i++) {
+            LocalDate fecha = d.lunes().plusDays(i);
+            boolean anotado = d.semana().containsKey(fecha), futuro = fecha.isAfter(d.hoy()), elegido = fecha.equals(d.resumen().fecha());
+            boolean falta = !anotado && fecha.equals(d.hoy());
+            DiaComidaBinding b = DiaComidaBinding.inflate(getLayoutInflater(), vista.semanaDias, true);
+            b.diaLetra.setText(Formato.letraDia(fecha));
+            b.diaLetra.setBackgroundResource(anotado ? R.drawable.circulo_hecho : falta ? R.drawable.circulo_plan : R.drawable.circulo_descanso);
+            b.diaLetra.setTextColor(requireContext().getColor(anotado ? R.color.sobre_principal : falta ? R.color.cian_profundo : R.color.tinta_suave));
+            b.diaMarca.setVisibility(elegido ? View.VISIBLE : View.INVISIBLE);
+            b.getRoot().setSelected(elegido);
+            b.getRoot().setAlpha(futuro ? 0.45f : 1);
+            b.getRoot().setEnabled(!futuro);
+            String nombre = Formato.mayuscula(Formato.fecha(fecha, "EEEE d"));
+            b.getRoot().setContentDescription(anotado ? nombre + ", " + totales(d.semana().get(fecha)) : getString(R.string.dia_sin_comida, nombre));
+            if (!futuro) b.getRoot().setOnClickListener(v -> modelo.elegir(fecha));
+        }
+    }
+
+    private String totales(Nutrientes n) { return getString(R.string.kcal_y_proteina, TextoComida.kcal(n.kcal()), Math.round(n.proteina())); }
+
+    private String llevas(ResumenComida r) {
+        return dia.esHoy() ? getString(R.string.hoy_llevas) : getString(R.string.ese_dia_comiste, Formato.fecha(r.fecha(), "EEEE"));
     }
 
     private void mostrarMeta(ResumenComida r) {
@@ -62,7 +114,14 @@ public class ComidaFragment extends Fragment {
         vista.metaVacia.setVisibility(hayMeta ? View.GONE : View.VISIBLE);
         MainActivity actividad = (MainActivity) requireActivity();
         if (!hayMeta) {
-            boolean faltaPeso = r.faltaPeso();
+            boolean faltaPeso = r.faltaPeso(), hay = r.total().kcal() > 0;
+            vista.totalSinMeta.setVisibility(hay ? View.VISIBLE : View.GONE);
+            vista.metaVaciaEtiqueta.setVisibility(hay ? View.GONE : View.VISIBLE);
+            vista.metaVaciaTitulo.setTextSize(hay ? 16 : 22);
+            vista.totalEtiqueta.setText(llevas(r));
+            vista.totalKcal.setText(TextoComida.kcal(r.total().kcal()));
+            vista.totalProteina.setText(String.valueOf(Math.round(r.total().proteina())));
+            vista.tarjetaMeta.setContentDescription(hay ? llevas(r) + " " + totales(r.total()) + ". " + getString(faltaPeso ? R.string.falta_peso_titulo : R.string.calcula_tu_meta) : null);
             vista.metaVaciaTitulo.setText(faltaPeso ? R.string.falta_peso_titulo : R.string.calcula_tu_meta);
             vista.metaVaciaDetalle.setText(faltaPeso ? R.string.falta_peso_detalle : R.string.calcula_detalle);
             vista.tarjetaMeta.setOnClickListener(v -> {
@@ -74,11 +133,12 @@ public class ComidaFragment extends Fragment {
         vista.tarjetaMeta.setOnClickListener(v -> abrirMeta());
         MetaNutricion m = r.meta().get();
         Nutrientes t = r.total();
+        vista.metaEtiqueta.setText(llevas(r));
         vista.kcalComidas.setText(TextoComida.kcal(t.kcal()));
         vista.kcalMeta.setText(getString(R.string.kcal_de_meta, TextoComida.kcal(m.kcal())));
         vista.kcalBarra.setProgressCompat(proporcion(t.kcal(), m.kcal()), true);
         long resta = Math.round(m.kcal() - t.kcal());
-        vista.kcalResta.setText(resta > 0 ? getString(R.string.te_quedan, TextoComida.kcal(resta))
+        vista.kcalResta.setText(resta > 0 ? getString(dia.esHoy() ? R.string.te_quedan : R.string.te_faltaron, TextoComida.kcal(resta))
                 : resta < 0 ? getString(R.string.te_pasaste, TextoComida.kcal(-resta)) : getString(R.string.meta_justa));
         vista.kcalRango.setVisibility(r.margenKcal() < 10 ? View.GONE : View.VISIBLE);
         vista.kcalRango.setText(getString(R.string.total_rango, TextoComida.kcal(t.kcal() - r.margenKcal()), TextoComida.kcal(t.kcal() + r.margenKcal())));
@@ -121,7 +181,7 @@ public class ComidaFragment extends Fragment {
         String nombre = getString(TextoComida.nombre(c));
         tarjeta.comidaNombre.setText(nombre);
         List<Consumo> lista = r.porComida().get(c);
-        tarjeta.comidaKcal.setText(lista.isEmpty() ? getString(R.string.pendiente) : getString(R.string.kcal_valor, TextoComida.kcal(r.de(c).kcal())));
+        tarjeta.comidaKcal.setText(lista.isEmpty() ? getString(dia.esHoy() ? R.string.pendiente : R.string.sin_anotar) : totales(r.de(c)));
         for (Consumo consumo : lista) {
             FilaConsumoBinding fila = FilaConsumoBinding.inflate(getLayoutInflater(), tarjeta.comidaLista, true);
             Miniaturas.cargarAlimento(requireContext(), consumo.alimento(), fila.consumoFoto);

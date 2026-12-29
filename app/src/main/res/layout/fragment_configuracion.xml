@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:clipToPadding="false"
@@ -13,7 +14,38 @@
             <TextView style="@style/Texto.Titulo" android:layout_marginStart="4dp" android:accessibilityHeading="true" android:text="@string/configuracion" android:textSize="22sp" />
         </LinearLayout>
 
-        <TextView style="@style/Texto.Etiqueta" android:layout_marginStart="8dp" android:layout_marginTop="16dp" android:text="@string/colores_app" />
+        <TextView style="@style/Texto.Etiqueta" android:layout_marginStart="8dp" android:layout_marginTop="16dp" android:text="@string/tu_perfil" />
+
+        <LinearLayout android:id="@+id/tarjeta_usuario" style="@style/Tarjeta.Pulsable" android:gravity="center_vertical" android:orientation="horizontal" android:padding="16dp">
+            <TextView android:id="@+id/usuario_iniciales" style="@style/Texto.Medio" android:layout_width="56dp" android:layout_height="56dp" android:background="@drawable/circulo_usuario" android:gravity="center" android:importantForAccessibility="no" android:textColor="@color/cian_profundo" android:textSize="20sp" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/usuario_nombre" style="@style/Texto.Medio" android:textSize="18sp" />
+                <TextView android:id="@+id/usuario_correo" style="@style/Texto.Suave" android:layout_marginTop="2dp" android:ellipsize="end" android:maxLines="1" />
+                <TextView android:id="@+id/usuario_datos" style="@style/Texto.Suave" android:fontFeatureSettings="tnum" />
+            </LinearLayout>
+            <TextView android:id="@+id/usuario_editar" style="@style/Texto.Medio" android:layout_marginStart="12dp" android:text="@string/editar" android:textColor="@color/cian_profundo" />
+        </LinearLayout>
+
+        <TextView style="@style/Texto.Etiqueta" android:layout_marginStart="8dp" android:layout_marginTop="24dp" android:text="@string/notificaciones" />
+
+        <LinearLayout style="@style/Tarjeta" android:clipToOutline="true" android:paddingHorizontal="0dp" android:paddingTop="4dp" android:paddingBottom="4dp">
+            <include android:id="@+id/aviso_entreno" layout="@layout/fila_aviso" />
+            <include android:id="@+id/aviso_comida" layout="@layout/fila_aviso" />
+            <include android:id="@+id/aviso_pesaje" layout="@layout/fila_aviso" />
+
+            <LinearLayout android:id="@+id/avisos_momento" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="16dp" android:paddingTop="12dp" android:visibility="gone">
+                <TextView style="@style/Texto.Medio" android:text="@string/avisos_cuando" android:textSize="16sp" />
+                <com.google.android.material.button.MaterialButtonToggleGroup android:id="@+id/momentos" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" app:selectionRequired="true" app:singleSelection="true">
+                    <com.google.android.material.button.MaterialButton android:id="@+id/momento_manana" style="@style/Medida" android:text="@string/momento_manana" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/momento_tarde" style="@style/Medida" android:text="@string/momento_tarde" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/momento_noche" style="@style/Medida" android:text="@string/momento_noche" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+                <TextView android:id="@+id/momento_nota" style="@style/Texto.Suave" android:layout_marginTop="4dp" />
+                <TextView android:id="@+id/ver_ejemplo" style="@style/Texto.Medio" android:layout_marginStart="-8dp" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:gravity="center_vertical" android:minHeight="48dp" android:paddingHorizontal="8dp" android:text="@string/avisos_ejemplo" android:textColor="@color/cian_profundo" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView style="@style/Texto.Etiqueta" android:layout_marginStart="8dp" android:layout_marginTop="24dp" android:text="@string/colores_app" />
 
         <LinearLayout android:id="@+id/tema_celeste" style="@style/Fila" android:layout_marginTop="12dp" android:background="@drawable/fondo_opcion" android:clickable="true" android:focusable="true" android:padding="16dp" android:stateListAnimator="@animator/pulsar">
             <ImageView android:layout_width="64dp" android:layout_height="64dp" android:importantForAccessibility="no" android:src="@drawable/muestra_celeste" />

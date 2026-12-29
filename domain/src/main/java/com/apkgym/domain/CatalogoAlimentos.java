@@ -19,7 +19,7 @@ import java.util.Optional;
 public final class CatalogoAlimentos {
     private CatalogoAlimentos() { }
 
-    public enum Categoria { PROTEINAS, CEREALES, LEGUMBRES, LACTEOS, FRUTAS, VERDURAS, GRASAS, BEBIDAS, PLATOS }
+    public enum Categoria { DESAYUNOS, PERUANOS, ENSALADAS, PROTEINAS, CEREALES, LEGUMBRES, LACTEOS, FRUTAS, VERDURAS, GRASAS, BEBIDAS, PLATOS }
 
     /** A ojo pero contando piezas; comparando con la mano o una taza; según receta o marca. */
     private static final double PIEZA = 0.1, MANO = 0.15, RECETA = 0.25;
@@ -33,6 +33,37 @@ public final class CatalogoAlimentos {
     private static final Map<String, String> ANTES = Map.of(
             "muslo de pollo sin piel", "Pollo asado", "atun en agua", "Atún en lata", "yuca cocida", "Yuca",
             "pechuga de pollo a la plancha", "Pechuga de pollo", "bistec de res magro", "Bistec de res");
+
+    /** Otras formas de escribirlos, para que el buscador los encuentre igual. */
+    private static final Map<String, String> TAMBIEN = Map.ofEntries(
+            Map.entry("Cuáquer (avena)", "cuaker quaker quacker con leche"),
+            Map.entry("Cañihua", "canihua kaniwa canihuaco kanihua"),
+            Map.entry("Kiwicha", "amaranto"),
+            Map.entry("Quinua de desayuno", "quinoa bebida"),
+            Map.entry("Api morado", "maiz"),
+            Map.entry("Chocolate caliente", "cocoa leche milo chocolatada"),
+            Map.entry("Jugo surtido", "frutas"),
+            Map.entry("Tamal", "tamales"),
+            Map.entry("Buñuelo", "bunuelos picarones"),
+            Map.entry("Tallarines rojos", "tallarin fideos espagueti"),
+            Map.entry("Tallarines verdes", "tallarin fideos espagueti pesto"),
+            Map.entry("Ceviche", "cebiche seviche"),
+            Map.entry("Bistec a la olla", "bisteck bistek bisquet bistecs"),
+            Map.entry("Olluquito", "olluco ulluco oyuquito oyoquito"),
+            Map.entry("Papa rebozada", "rebosada papas"),
+            Map.entry("Pollo al sillao", "sillado siyao sillau soya"),
+            Map.entry("Frijoles con arroz", "frejoles porotos"),
+            Map.entry("Frijoles", "frejoles porotos"),
+            Map.entry("Salsa criolla", "ensalada cebolla sarsa sarza zarza"),
+            Map.entry("Ensalada de beterraga y zanahoria", "remolacha betarraga beterrada"),
+            Map.entry("Ensalada de col", "repollo coleslaw"),
+            Map.entry("Ensalada de vainitas", "cocida habichuelas judias"),
+            Map.entry("Ensalada de palta y tomate", "aguacate"),
+            Map.entry("Ensalada verde", "lechuga"),
+            Map.entry("Ensalada César", "cesar lechuga pollo"),
+            Map.entry("Solterito", "ensalada arequipeno habas queso"));
+    /** Palabras que no cambian qué plato es: «arroz de pato» es arroz con pato. */
+    private static final List<String> VACIAS = List.of("de", "del", "con", "a", "al", "la", "el", "en", "y", "o");
 
     private static final List<Alimento> TODOS;
 
@@ -110,7 +141,7 @@ public final class CatalogoAlimentos {
         n(FRUTAS, "Pera", "pera", "peras").formas(CUANTA, TRES_A, new double[]{148, 178, 230}, 1).uno(0, x(57, 0.4, 15.2, 0.1)).a(l, PIEZA);
         n(FRUTAS, "Arándanos", "puño (una taza)", "puños").uno(148, x(57, 0.7, 14.5, 0.3)).a(l, MANO);
         // Verduras: lo que pesa en calorías es el aceite (una cucharada son 119 kcal)
-        n(VERDURAS, "Ensalada verde", "plato", "platos").uno(150, null)
+        n(ENSALADAS, "Ensalada verde", "plato", "platos").uno(150, null)
                 .modos("¿Con aderezo?", "Sin aceite", x(17, 1.1, 3.4, 0.2), "Con una cucharada de aceite", x(97, 1.1, 3.4, 9.2)).a(l, MANO);
         n(VERDURAS, "Brócoli", "puño (una taza)", "puños").uno(156, x(35, 2.4, 7.2, 0.4)).a(l, MANO);
         n(VERDURAS, "Tomate", "tomate", "tomates").formas(CUANTA, TRES, new double[]{91, 123, 182}, 1).uno(0, x(18, 0.9, 3.9, 0.2)).a(l, PIEZA);
@@ -141,7 +172,7 @@ public final class CatalogoAlimentos {
         n(BEBIDAS, "Bebida isotónica", "botella", "botellas").uno(500, x(26, 0, 6.4, 0)).a(l, PIEZA);
         n(BEBIDAS, "Cerveza", "envase", "envases").formas("¿Cuánta?", new String[]{"Vaso", "Lata", "Botella grande"}, new double[]{250, 355, 620}, 1).uno(0, x(43, 0.5, 3.6, 0)).a(l, PIEZA);
         // Platos y snacks
-        n(PLATOS, "Arroz con pollo", "plato", "platos").formas(CUANTA, new String[]{"Una taza", "Plato mediano", "Plato grande"}, new double[]{141, 282, 420}, 1).uno(0, x(174, 12, 20, 5.1)).a(l, RECETA);
+        n(PERUANOS, "Arroz con pollo", "plato", "platos").formas(CUANTA, new String[]{"Una taza", "Plato mediano", "Plato grande"}, new double[]{141, 282, 420}, 1).uno(0, x(174, 12, 20, 5.1)).a(l, RECETA);
         n(PLATOS, "Sándwich de pollo", "sándwich", "sándwiches").uno(200, null)
                 .modos("¿Qué pollo?", "A la plancha", x(182, 17.3, 16.8, 4.6), "Apanado", x(250, 16.3, 20.9, 11.2)).a(l, RECETA);
         n(PLATOS, "Empanada de carne", "empanada", "empanadas").formas(CUANTA, TRES_A, new double[]{60, 89, 150}, 1).uno(0, x(335, 11.3, 31.2, 18.4)).a(l, RECETA);
@@ -153,6 +184,9 @@ public final class CatalogoAlimentos {
         n(PLATOS, "Chocolate", "barra pequeña", "barras").uno(44, x(535, 7.7, 59.4, 29.7)).a(l, PIEZA);
         n(PLATOS, "Galletas dulces", "galleta", "galletas").uno(10, x(467, 6.1, 68.9, 18.8)).a(l, MANO);
         n(PLATOS, "Helado", "bola", "bolas").uno(66, x(207, 3.5, 23.6, 11)).a(l, MANO);
+        l.addAll(Desayunos.todos());
+        l.addAll(Ensaladas.todas());
+        l.addAll(PlatosPeruanos.todos(polloAsado()));
         TODOS = Collections.unmodifiableList(l);
     }
 
@@ -303,8 +337,10 @@ public final class CatalogoAlimentos {
     public static List<Alimento> buscar(String texto) {
         String[] palabras = Catalogo.plano(texto).trim().split("\\s+");
         return TODOS.stream().filter(a -> {
-            String nombre = Catalogo.plano(a.nombre());
-            for (String p : palabras) if (!nombre.contains(p)) return false;
+            String nombre = Catalogo.plano(a.nombre() + " " + TAMBIEN.getOrDefault(a.nombre(), "")
+                    // «adobo de pollo»: en los platos, la carne es una opción y no está en el nombre.
+                    + (palabras.length > 1 && a.categoria() == PERUANOS ? " " + String.join(" ", a.modos()) : ""));
+            for (String p : palabras) if (!nombre.contains(p) && !(palabras.length > 1 && VACIAS.contains(p))) return false;
             return true;
         }).sorted(Comparator.comparingInt(a -> a.nombre().length())).toList();
     }

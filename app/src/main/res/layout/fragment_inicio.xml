@@ -10,7 +10,7 @@
 
         <LinearLayout style="@style/Fila" android:layout_marginTop="12dp">
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:orientation="vertical">
-                <TextView android:id="@+id/saludo" style="@style/Texto.Titulo" android:accessibilityHeading="true" />
+                <TextView android:id="@+id/saludo" style="@style/Texto.Titulo" android:ellipsize="end" android:maxLines="1" android:accessibilityHeading="true" />
                 <TextView android:id="@+id/fecha" style="@style/Texto.Suave" />
             </LinearLayout>
             <ImageButton android:id="@+id/abrir_configuracion" android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="@string/configuracion" android:src="@drawable/ic_ajustes" />

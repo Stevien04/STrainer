@@ -10,6 +10,7 @@ import com.apkgym.domain.MetaRitmo;
 import com.apkgym.domain.Periodo;
 import com.apkgym.domain.PuntoProgreso;
 import com.apkgym.usecase.ErrorPeso;
+import com.apkgym.usecase.ResumenBalance;
 import com.apkgym.usecase.ResumenPeso;
 import java.time.LocalDate;
 import java.util.List;
@@ -22,7 +23,10 @@ import java.util.function.Supplier;
 public class PesoViewModel extends AndroidViewModel {
     private final AppContainer container;
     private final MutableLiveData<Optional<ResumenPeso>> resumen = new MutableLiveData<>();
-    private final MutableLiveData<List<PuntoProgreso>> progreso = new MutableLiveData<>();
+    /** Los puntos del periodo y, si se puede calcular, lo que dicen la comida y el entrenamiento. */
+    record Progreso(Periodo periodo, List<PuntoProgreso> puntos, Optional<ResumenBalance> balance) { }
+
+    private final MutableLiveData<Progreso> progreso = new MutableLiveData<>();
     private Periodo periodo = Periodo.DIA;
     boolean editando;
 
@@ -32,7 +36,7 @@ public class PesoViewModel extends AndroidViewModel {
     }
 
     LiveData<Optional<ResumenPeso>> resumen() { return resumen; }
-    LiveData<List<PuntoProgreso>> progreso() { return progreso; }
+    LiveData<Progreso> progreso() { return progreso; }
     Periodo periodo() { return periodo; }
     LocalDate hoy() { return LocalDate.now(container.reloj); }
 
@@ -83,6 +87,6 @@ public class PesoViewModel extends AndroidViewModel {
 
     private void publicar(Periodo pedido) {
         resumen.postValue(container.verPeso.resumen());
-        progreso.postValue(container.verPeso.progreso(pedido));
+        progreso.postValue(new Progreso(pedido, container.verPeso.progreso(pedido), container.verBalance.ver(pedido)));
     }
 }

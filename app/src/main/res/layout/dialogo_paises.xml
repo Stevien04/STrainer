@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="8dp">
+    <com.google.android.material.textfield.TextInputLayout style="@style/Campo" android:layout_marginHorizontal="24dp" android:layout_marginBottom="8dp" android:hint="@string/buscar_pais" app:endIconMode="clear_text" app:startIconDrawable="@drawable/ic_buscar">
+        <com.google.android.material.textfield.TextInputEditText android:id="@+id/buscar_pais" android:layout_width="match_parent" android:layout_height="wrap_content" android:imeOptions="actionSearch" android:importantForAutofill="no" android:inputType="text|textNoSuggestions" android:maxLength="40" />
+    </com.google.android.material.textfield.TextInputLayout>
+    <TextView android:id="@+id/pais_sin_resultados" style="@style/Texto.Suave" android:layout_marginHorizontal="24dp" android:layout_marginVertical="16dp" android:text="@string/pais_sin_resultados" android:visibility="gone" />
+    <ListView android:id="@+id/lista_paises" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:choiceMode="singleChoice" android:divider="@null" android:fastScrollEnabled="true" />
+</LinearLayout>

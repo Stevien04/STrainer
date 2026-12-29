@@ -6,14 +6,20 @@ import java.time.temporal.TemporalAdjusters;
 
 public enum Periodo {
     DIA {
-        @Override LocalDate inicio(LocalDate fecha) { return fecha; }
+        @Override public LocalDate inicio(LocalDate fecha) { return fecha; }
     },
     SEMANA {
-        @Override LocalDate inicio(LocalDate fecha) { return fecha.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)); }
+        @Override public LocalDate inicio(LocalDate fecha) { return fecha.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)); }
     },
     MES {
-        @Override LocalDate inicio(LocalDate fecha) { return fecha.withDayOfMonth(1); }
+        @Override public LocalDate inicio(LocalDate fecha) { return fecha.withDayOfMonth(1); }
     };
 
-    abstract LocalDate inicio(LocalDate fecha);
+    /** El primer día del periodo en que cae la fecha. */
+    public abstract LocalDate inicio(LocalDate fecha);
+
+    /** Dónde empieza el periodo que sigue. */
+    public LocalDate siguiente(LocalDate inicio) {
+        return this == DIA ? inicio.plusDays(1) : this == SEMANA ? inicio.plusWeeks(1) : inicio.plusMonths(1);
+    }
 }

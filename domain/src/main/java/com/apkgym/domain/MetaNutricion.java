@@ -11,12 +11,12 @@ import java.util.Optional;
  */
 public record MetaNutricion(int kcal, int proteina, int carbos, int grasa, int vasos, boolean propia) {
     public static final int ML_POR_VASO = 250, VASOS_POR_DEFECTO = 8;
+    /** Veces el gasto en reposo de un día normal, sin entrenar. */
+    static final double ACTIVIDAD_DIARIA = 1.375;
 
     public static MetaNutricion calcular(PerfilNutricion perfil, double pesoKg, Altura altura, double metaKg,
                                          Optional<PerfilEntreno> entreno) {
-        double reposo = 10 * pesoKg + 6.25 * altura.metros() * 100 - 5 * perfil.edad()
-                + (perfil.sexo() == PerfilNutricion.Sexo.HOMBRE ? 5 : -161);
-        double gasto = reposo * actividad(entreno);
+        double gasto = reposo(perfil, pesoKg, altura) * actividad(entreno);
 
         double ajuste;
         double proteinaPorKg;
@@ -43,6 +43,11 @@ public record MetaNutricion(int kcal, int proteina, int carbos, int grasa, int v
         return new MetaNutricion(kcal, proteina, carbos, grasa, vasosAlDia(pesoKg, entreno.isPresent()), perfil.kcalPropias().isPresent());
     }
 
+    /** Kcal que gasta el cuerpo en un día sin moverse (Mifflin-St Jeor). */
+    static double reposo(PerfilNutricion perfil, double pesoKg, Altura altura) {
+        return 10 * pesoKg + 6.25 * altura.metros() * 100 - 5 * perfil.edad() + (perfil.sexo() == PerfilNutricion.Sexo.HOMBRE ? 5 : -161);
+    }
+
     /** El agua solo depende del peso: 35 ml por kilo y un vaso más si entrena, entre 6 y 16 vasos. */
     public static int vasosAlDia(double pesoKg, boolean entrena) {
         int vasos = (int) Math.ceil(pesoKg * 35 / ML_POR_VASO) + (entrena ? 1 : 0);
@@ -51,9 +56,9 @@ public record MetaNutricion(int kcal, int proteina, int carbos, int grasa, int v
 
     /** Factor de actividad por días de entrenamiento a la semana. */
     static double actividad(Optional<PerfilEntreno> entreno) {
-        if (entreno.isEmpty()) return 1.375;
+        if (entreno.isEmpty()) return ACTIVIDAD_DIARIA;
         int dias = entreno.get().diasPorSemana();
-        return dias <= 3 ? 1.375 : dias <= 5 ? 1.55 : 1.725;
+        return dias <= 3 ? ACTIVIDAD_DIARIA : dias <= 5 ? 1.55 : 1.725;
     }
 
     private static int redondear(double valor, int paso) { return (int) (Math.round(valor / paso) * paso); }

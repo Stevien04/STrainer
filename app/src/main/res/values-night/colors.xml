@@ -35,4 +35,5 @@
     <color name="aviso">#3A4045</color>
     <color name="sobre_aviso">#F2F4F0</color>
     <color name="aviso_accion">#C8F031</color>
+    <color name="sol">#C8F031</color>
 </resources>

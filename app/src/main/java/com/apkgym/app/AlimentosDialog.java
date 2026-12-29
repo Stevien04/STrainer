@@ -43,7 +43,8 @@ public class AlimentosDialog extends DialogFragment {
         ResumenComida r = new ViewModelProvider(requireActivity()).get(ComidaViewModel.class).resumen().getValue();
         if (r != null) recientes = r.recientes();
         filtro = estado != null ? estado.getString(FILTRO)
-                : comida.opcional() ? SNACKS : !recientes.isEmpty() ? RECIENTES : CatalogoAlimentos.Categoria.PROTEINAS.name();
+                : comida.opcional() ? SNACKS : !recientes.isEmpty() ? RECIENTES
+                : comida == Comida.DESAYUNO ? CatalogoAlimentos.Categoria.DESAYUNOS.name() : CatalogoAlimentos.Categoria.PROTEINAS.name();
 
         if (comida.opcional()) agregarChip(getString(R.string.para_picar), SNACKS);
         if (!recientes.isEmpty()) agregarChip(getString(R.string.recientes), RECIENTES);

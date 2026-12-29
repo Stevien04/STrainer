@@ -5,8 +5,7 @@
     android:paddingBottom="6dp"
     android:paddingTop="16dp">
     <LinearLayout style="@style/Fila" android:paddingHorizontal="20dp">
-        <TextView android:id="@+id/comida_nombre" style="@style/Texto.Medio" android:accessibilityHeading="true" android:textSize="18sp" />
-        <Space style="@style/Hueco" />
+        <TextView android:id="@+id/comida_nombre" style="@style/Texto.Medio" android:layout_width="0dp" android:layout_weight="1" android:layout_marginEnd="12dp" android:accessibilityHeading="true" android:textSize="18sp" />
         <TextView android:id="@+id/comida_kcal" style="@style/Texto.Suave" android:fontFeatureSettings="tnum" />
     </LinearLayout>
     <LinearLayout android:id="@+id/comida_lista" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="vertical" />

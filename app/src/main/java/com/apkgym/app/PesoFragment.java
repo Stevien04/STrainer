@@ -13,6 +13,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.apkgym.app.databinding.FilaProgresoBinding;
 import com.apkgym.app.databinding.FragmentPesoBinding;
 import com.apkgym.domain.Altura;
+import com.apkgym.domain.BalanceDiario;
 import com.apkgym.domain.Imc;
 import com.apkgym.domain.MetaRitmo;
 import com.apkgym.domain.Perfil;
@@ -22,6 +23,7 @@ import com.apkgym.domain.RegistroPeso;
 import com.apkgym.domain.RitmoReal;
 import com.apkgym.domain.RitmoSemanal;
 import com.apkgym.usecase.ErrorPeso;
+import com.apkgym.usecase.ResumenBalance;
 import com.apkgym.usecase.ResumenPeso;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.time.LocalDate;
@@ -32,6 +34,7 @@ import java.util.stream.Collectors;
 public class PesoFragment extends Fragment {
     private static final String REGISTRAR = "registrar";
     private static final String META = "meta";
+    private static final String EDAD = "edad";
 
     private FragmentPesoBinding vista;
     private PesoViewModel modelo;
@@ -58,6 +61,9 @@ public class PesoFragment extends Fragment {
                 new MetaRitmoDialog().showNow(getChildFragmentManager(), META);
             }
         });
+        vista.balance.setOnClickListener(v -> {
+            if (getChildFragmentManager().findFragmentByTag(EDAD) == null) new MetaComidaDialog().showNow(getChildFragmentManager(), EDAD);
+        });
         vista.periodos.check(botonDe(modelo.periodo()));
         vista.periodos.addOnButtonCheckedListener((grupo, id, marcado) -> {
             if (marcado) modelo.ver(id == R.id.ver_dia ? Periodo.DIA : id == R.id.ver_semana ? Periodo.SEMANA : Periodo.MES);
@@ -67,7 +73,15 @@ public class PesoFragment extends Fragment {
             resumen = r.orElse(null);
             mostrar();
         });
+        // Los datos iniciales no vuelven a pedir la estatura del perfil.
+        UsuarioViewModel usuario = new ViewModelProvider(requireActivity()).get(UsuarioViewModel.class);
+        usuario.datos().observe(getViewLifecycleOwner(), d -> {
+            if (resumen == null && String.valueOf(vista.altura.getText()).isEmpty())
+                d.altura().ifPresent(a -> vista.altura.setText(Formato.altura(a.metros())));
+        });
         modelo.progreso().observe(getViewLifecycleOwner(), this::mostrarProgreso);
+        // Al guardar la edad o cambiar la comida, el balance se calcula otra vez.
+        new ViewModelProvider(requireActivity()).get(ComidaViewModel.class).resumen().observe(getViewLifecycleOwner(), r -> modelo.cargar());
         modelo.cargar();
     }
 
@@ -212,8 +226,11 @@ public class PesoFragment extends Fragment {
         return sube ? (mes ? R.string.mas_mes : R.string.mas_semana) : mes ? R.string.menos_mes : R.string.menos_semana;
     }
 
-    private void mostrarProgreso(List<PuntoProgreso> puntos) {
-        Periodo periodo = modelo.periodo();
+    private void mostrarProgreso(PesoViewModel.Progreso progreso) {
+        List<PuntoProgreso> puntos = progreso.puntos();
+        Periodo periodo = progreso.periodo();
+        ResumenBalance balance = progreso.balance().orElse(null);
+        mostrarBalance(balance, periodo);
         vista.nota.setText(periodo == Periodo.DIA ? R.string.nota_dia : periodo == Periodo.SEMANA ? R.string.nota_semana : R.string.nota_mes);
         vista.historial.mostrar(
                 puntos.stream().map(PuntoProgreso::kg).collect(Collectors.toList()),
@@ -226,9 +243,47 @@ public class PesoFragment extends Fragment {
             fila.nombre.setText(nombre(p.inicio(), periodo));
             fila.kg.setText(getString(R.string.valor_kg, Formato.decimal(p.kg())));
             fila.cambio.setText(p.cambio().isPresent() ? Formato.conSigno(p.cambio().getAsDouble()) : getString(R.string.inicio));
+            ResumenBalance.Estimado aproximado = balance == null ? null : balance.porPunto().get(p.inicio());
+            fila.aproximado.setVisibility(aproximado == null ? View.GONE : View.VISIBLE);
+            if (aproximado != null) fila.aproximado.setText(aproximado.faltanDias()
+                    ? getString(R.string.balance_fila_dias, Formato.conSigno(aproximado.kg()), aproximado.contados(), aproximado.pasados())
+                    : getString(R.string.balance_fila, Formato.conSigno(aproximado.kg())));
             if (periodo == Periodo.DIA) fila.getRoot().setOnClickListener(v -> confirmarBorrado(p));
         }
     }
+
+    /** Lo que deberían subir o bajar por lo que comen y entrenan. En Día es hoy; en Semana y Mes, los días ya terminados. */
+    private void mostrarBalance(@Nullable ResumenBalance b, Periodo periodo) {
+        vista.balance.setVisibility(View.VISIBLE);
+        vista.balance.setClickable(b == null);
+        boolean dia = periodo == Periodo.DIA;
+        boolean hay = b != null && (dia ? b.hoy().comido() > 0 : !b.dias().isEmpty());
+        vista.balanceDatos.setVisibility(hay ? View.VISIBLE : View.GONE);
+        vista.balancePeriodo.setVisibility(hay ? View.VISIBLE : View.GONE);
+        vista.balanceKg.setTextSize(hay ? 28 : 20);
+        boolean conPeso = b != null && b.pesoHoy().isPresent();
+        vista.balancePesoHoy.setVisibility(conPeso ? View.VISIBLE : View.GONE);
+        if (conPeso) {
+            ResumenBalance.Estimado p = b.pesoHoy().get();
+            vista.balancePesoHoy.setText(p.faltanDias() ? getString(R.string.balance_peso_hoy_dias, Formato.decimal(p.kg()), p.contados(), p.pasados())
+                    : getString(R.string.balance_peso_hoy, Formato.decimal(p.kg())));
+        }
+        if (!hay) {
+            vista.balanceKg.setText(b == null ? R.string.balance_falta : dia ? R.string.balance_sin_hoy
+                    : b.periodo().pasados() == 0 ? R.string.balance_empieza : R.string.balance_sin_dias);
+            vista.balanceNota.setText(b == null ? R.string.balance_falta_nota : dia ? R.string.balance_nota_sin_hoy : R.string.balance_nota_sin_dias);
+            return;
+        }
+        BalanceDiario hoy = b.hoy();
+        vista.balanceKg.setText(getString(R.string.valor_kg, Formato.conSigno(dia ? hoy.kg() : b.periodo().kg())));
+        vista.balancePeriodo.setText(dia ? R.string.balance_hoy : periodo == Periodo.SEMANA ? R.string.balance_semana : R.string.balance_mes);
+        vista.balanceComido.setText(kcal(dia ? hoy.comido() : b.promedio(BalanceDiario::comido)));
+        vista.balanceGastado.setText(kcal(dia ? hoy.gastado() : b.promedio(BalanceDiario::gastado)));
+        vista.balanceEntreno.setText(kcal(dia ? hoy.entreno() : b.promedio(BalanceDiario::entreno)));
+        vista.balanceNota.setText(dia ? getString(R.string.balance_nota_hoy) : getString(R.string.balance_nota_dias, b.periodo().contados(), b.periodo().pasados()));
+    }
+
+    private String kcal(double kcal) { return getString(R.string.balance_kcal, TextoComida.kcal(kcal)); }
 
     private void confirmarBorrado(PuntoProgreso p) {
         new MaterialAlertDialogBuilder(requireContext())

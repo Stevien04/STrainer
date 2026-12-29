@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lo dibuja el sistema dentro del aviso: solo admite vistas básicas, y los textos usan los colores de sus avisos. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+    <ProgressBar android:id="@+id/anima_entreno" style="@style/AnimaAviso" android:layout_width="56dp" android:layout_height="56dp" android:indeterminateDrawable="@drawable/anima_entreno" />
+    <ProgressBar android:id="@+id/anima_comida" style="@style/AnimaAviso" android:layout_width="56dp" android:layout_height="56dp" android:indeterminateDrawable="@drawable/anima_comida" />
+    <ProgressBar android:id="@+id/anima_pesaje" style="@style/AnimaAviso" android:layout_width="56dp" android:layout_height="56dp" android:indeterminateDrawable="@drawable/anima_pesaje" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+        <TextView android:id="@+id/aviso_titulo" style="@style/TextAppearance.Compat.Notification.Title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="2" />
+        <TextView android:id="@+id/aviso_nota" style="@style/TextAppearance.Compat.Notification" android:layout_width="wrap_content" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="4" />
+    </LinearLayout>
+</LinearLayout>

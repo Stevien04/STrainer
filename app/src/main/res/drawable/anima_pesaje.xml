@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La aguja de la balanza oscila y se queda en su sitio. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="40dp" android:height="40dp" android:viewportWidth="24" android:viewportHeight="24">
+            <group android:name="balanza"><path android:pathData="M6,3.5 h12 a2.5,2.5 0 0 1 2.5,2.5 v12 a2.5,2.5 0 0 1 -2.5,2.5 h-12 a2.5,2.5 0 0 1 -2.5,-2.5 v-12 a2.5,2.5 0 0 1 2.5,-2.5 z M7,12 a5,5 0 0 1 10,0 z" android:strokeColor="@color/cian_profundo" android:strokeWidth="1.75" android:strokeLineCap="round" android:strokeLineJoin="round" /></group>
+            <group android:name="aguja" android:pivotX="12" android:pivotY="12"><path android:pathData="M12,12 v-2.6" android:strokeColor="@color/cian_profundo" android:strokeWidth="1.75" android:strokeLineCap="round" android:strokeLineJoin="round" /></group>
+        </vector>
+    </aapt:attr>
+    <target android:name="aguja"><aapt:attr name="android:animation">
+        <objectAnimator android:duration="2400" android:repeatCount="infinite" android:interpolator="@android:interpolator/linear">
+            <propertyValuesHolder android:propertyName="rotation"><keyframe android:fraction="0" android:value="0" /><keyframe android:fraction="0.15" android:value="-55" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="0.35" android:value="48" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="0.5" android:value="-22" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="0.62" android:value="10" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="0.72" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" /><keyframe android:fraction="1" android:value="0" android:interpolator="@android:interpolator/fast_out_slow_in" /></propertyValuesHolder>
+        </objectAnimator>
+    </aapt:attr></target>
+</animated-vector>

@@ -61,7 +61,7 @@ public class PorcionDialog extends DialogFragment {
         ComidaViewModel modelo = new ViewModelProvider(requireActivity()).get(ComidaViewModel.class);
         Comida comida = Comida.valueOf(requireArguments().getString(COMIDA));
         alimento = CatalogoAlimentos.conNombre(requireArguments().getString(ALIMENTO)).orElseThrow();
-        Consumo anotado = buscar(modelo.resumen().getValue(), requireArguments().getLong(CONSUMO));
+        Consumo anotado = buscar(modelo.dia().getValue() == null ? null : modelo.dia().getValue().resumen(), requireArguments().getLong(CONSUMO));
         eleccion = estado != null ? (Eleccion) estado.getSerializable(ELECCION)
                 : anotado != null ? anotado.eleccion().orElse(alimento.inicial()) : alimento.inicial();
         pesando = estado != null ? estado.getBoolean(PESANDO) : eleccion.conBalanza();
