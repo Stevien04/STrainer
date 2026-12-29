@@ -5,6 +5,7 @@ import androidx.annotation.StringRes;
 import com.apkgym.domain.Ejercicio;
 import com.apkgym.domain.PerfilEntreno;
 import com.apkgym.domain.Rutina;
+import com.apkgym.domain.Zona;
 import java.time.DayOfWeek;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,8 +41,18 @@ final class TextoEntreno {
     }
 
     static String perfil(Context c, PerfilEntreno p) {
-        return c.getString(R.string.perfil_detalle, c.getString(nivel(p.nivel())), p.diasPorSemana(), p.minutos(),
+        return c.getString(R.string.perfil_detalle, c.getString(nivel(p.nivel())), p.diasPorSemana(), Formato.duracion(p.minutos()),
                 c.getString(objetivo(p.objetivo())));
+    }
+
+    static String zona(Context c, Zona z) { return c.getString(z.grupo().map(CatalogoDialog::nombreGrupo).orElse(R.string.zona_otros)); }
+
+    /** «Pecho · Brazos · 1 h 30 min». */
+    static String zonasYDuracion(Context c, Rutina r) {
+        List<String> partes = new ArrayList<>();
+        for (Zona z : Zona.de(r.ejercicios())) partes.add(zona(c, z));
+        if (r.minutos().isPresent()) partes.add(Formato.duracion(r.minutos().getAsInt()));
+        return String.join(" · ", partes);
     }
 
     /** «L · X · V», o «Sin día fijo». */

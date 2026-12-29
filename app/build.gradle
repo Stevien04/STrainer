@@ -7,8 +7,12 @@ android {
         applicationId = 'com.apkgym.app'
         minSdk = 26
         targetSdk = 37
-        versionCode = 8
-        versionName = '0.08'
+        versionCode = 9
+        versionName = '0.082'
+    }
+    buildTypes {
+        // La que se instala en el teléfono: sin modo de depuración va mucho más fluida. Misma firma, para actualizar sin perder datos.
+        release { signingConfig = signingConfigs.debug }
     }
     buildFeatures { viewBinding = true }
     compileOptions {

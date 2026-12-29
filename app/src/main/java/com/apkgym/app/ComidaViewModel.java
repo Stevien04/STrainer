@@ -15,7 +15,7 @@ import com.apkgym.usecase.DiaComida;
 import com.apkgym.usecase.ResumenComida;
 import java.time.LocalDate;
 
-/** Compartido por Inicio y la pantalla Comida. Sin valor hasta la primera carga. */
+/** Compartido por Inicio y la pantalla Comida. Sin valor hasta la primera carga; el día también queda vacío al volver a hoy. */
 public class ComidaViewModel extends AndroidViewModel {
     private final AppContainer container;
     private final MutableLiveData<ResumenComida> resumen = new MutableLiveData<>();
@@ -37,6 +37,13 @@ public class ComidaViewModel extends AndroidViewModel {
     void elegir(@Nullable LocalDate nuevo) {
         elegido = nuevo == null || !nuevo.isBefore(container.nutricion.hoy()) ? null : nuevo;
         cargar();
+    }
+
+    /** Vuelve a hoy sin cargar todavía. Si se miraba otro día, lo quita para no enseñarlo un instante. */
+    void empezarPorHoy() {
+        if (elegido == null) return;
+        elegido = null;
+        dia.setValue(null);
     }
 
     void cargar() { hacer(() -> { }); }

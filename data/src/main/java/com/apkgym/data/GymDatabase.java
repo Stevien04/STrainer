@@ -10,7 +10,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 
 @Database(entities = {PerfilFila.class, RegistroFila.class, MetaRitmoFila.class,
         PerfilEntrenoFila.class, RutinaFila.class, EjercicioFila.class,
-        PerfilNutricionFila.class, ConsumoFila.class, AguaFila.class, SesionFila.class, UsuarioFila.class}, version = 8, exportSchema = false)
+        PerfilNutricionFila.class, ConsumoFila.class, AguaFila.class, SesionFila.class, UsuarioFila.class}, version = 9, exportSchema = false)
 abstract class GymDatabase extends RoomDatabase {
     /** Añade la meta por semana o mes sin tocar los datos anteriores. */
     static final Migration DE_1_A_2 = new Migration(1, 2) {
@@ -68,8 +68,15 @@ abstract class GymDatabase extends RoomDatabase {
         }
     };
 
+    /** Añade cuánto demora cada rutina. */
+    static final Migration DE_8_A_9 = new Migration(8, 9) {
+        @Override public void migrate(@NonNull SupportSQLiteDatabase base) {
+            base.execSQL("ALTER TABLE `rutina` ADD COLUMN `minutos` INTEGER");
+        }
+    };
+
     static Builder<GymDatabase> preparar(Context contexto) {
-        return Room.databaseBuilder(contexto.getApplicationContext(), GymDatabase.class, "gym.db").addMigrations(DE_1_A_2, DE_2_A_3, DE_3_A_4, DE_4_A_5, DE_5_A_6, DE_6_A_7, DE_7_A_8);
+        return Room.databaseBuilder(contexto.getApplicationContext(), GymDatabase.class, "gym.db").addMigrations(DE_1_A_2, DE_2_A_3, DE_3_A_4, DE_4_A_5, DE_5_A_6, DE_6_A_7, DE_7_A_8, DE_8_A_9);
     }
 
     abstract PesoDao pesoDao();

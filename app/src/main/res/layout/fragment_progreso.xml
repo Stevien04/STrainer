@@ -46,5 +46,14 @@
             <TextView android:id="@+id/comida_detalle" style="@style/Texto.Suave" android:fontFeatureSettings="tnum" />
             <com.apkgym.app.BarrasView android:id="@+id/comida_barras" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" />
         </LinearLayout>
+
+        <!-- Reporte: toda la tarjeta abre las opciones -->
+        <LinearLayout android:id="@+id/tarjeta_reporte" style="@style/Tarjeta.Pulsable" android:gravity="center_vertical" android:orientation="horizontal">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView style="@style/Texto.Medio" android:text="@string/crear_reporte" android:textSize="18sp" />
+                <TextView style="@style/Texto.Suave" android:layout_marginTop="2dp" android:text="@string/reporte_detalle" />
+            </LinearLayout>
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_marginStart="12dp" android:importantForAccessibility="no" android:src="@drawable/ic_siguiente" />
+        </LinearLayout>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

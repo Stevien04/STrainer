@@ -70,4 +70,29 @@ public class RoomEntrenoRepositoryTest {
         assertTrue("y las sesiones (v5)", new RoomEntrenoRepository(base).sesiones(java.time.LocalDate.MIN, java.time.LocalDate.MAX).isEmpty());
         base.close();
     }
+
+    /** Una rutina creada antes de poder decir cuánto demora sigue igual, y ya se le puede poner. */
+    @Test public void migraDeOchoANueve() {
+        android.content.Context c = androidx.test.core.app.ApplicationProvider.getApplicationContext();
+        c.deleteDatabase("gym.db");
+        GymDatabase nueva = GymDatabase.preparar(c).allowMainThreadQueries().build();
+        nueva.getOpenHelper().getWritableDatabase();
+        nueva.close();
+        try (var vieja = c.openOrCreateDatabase("gym.db", 0, null)) {
+            vieja.execSQL("ALTER TABLE rutina DROP COLUMN minutos");
+            vieja.execSQL("INSERT INTO rutina (id, nombre, dias) VALUES (7, 'Empuje', 1)");
+            vieja.execSQL("INSERT INTO ejercicio (rutinaId, posicion, nombre, series, cantidad, medida, kg) VALUES (7, 0, 'Press banca', 4, 8, 'REPETICIONES', 60)");
+            vieja.setVersion(8);
+        }
+        GymDatabase base = GymDatabase.preparar(c).allowMainThreadQueries().build();
+        RoomEntrenoRepository repo = new RoomEntrenoRepository(base);
+        Rutina antes = repo.rutinas().get(0);
+        assertEquals("Empuje", antes.nombre());
+        assertEquals(1, antes.ejercicios().size());
+        assertTrue(antes.minutos().isEmpty());
+        Rutina con = new Rutina(7, "Empuje", antes.dias(), antes.ejercicios(), java.util.OptionalInt.of(150));
+        repo.guardar(con);
+        assertEquals(List.of(con), repo.rutinas());
+        base.close();
+    }
 }

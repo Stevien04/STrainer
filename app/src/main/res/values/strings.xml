@@ -83,7 +83,7 @@
     <string name="minutos_45_nota">Lo justo para un buen trabajo</string>
     <string name="minutos_60_nota">Una sesión completa</string>
     <string name="minutos_90_nota">Sesión larga, con calma</string>
-    <string name="perfil_detalle">%1$s · %2$d días · %3$d min · %4$s</string>
+    <string name="perfil_detalle">%1$s · %2$d días · %3$s · %4$s</string>
 
     <string name="volver_rutinas">Volver a tus rutinas</string>
     <string name="editar_rutina">Editar rutina</string>
@@ -206,9 +206,9 @@
     <string name="siguiente_rutina">Próxima: %1$s, el %2$s</string>
     <string name="sin_proxima">Ninguna rutina tiene día fijo</string>
     <plurals name="ejercicios_hoy">
-        <item quantity="one">%1$d ejercicio · %2$d min</item>
-        <item quantity="many">%1$d ejercicios · %2$d min</item>
-        <item quantity="other">%1$d ejercicios · %2$d min</item>
+        <item quantity="one">%1$d ejercicio · %2$s</item>
+        <item quantity="many">%1$d ejercicios · %2$s</item>
+        <item quantity="other">%1$d ejercicios · %2$s</item>
     </plurals>
 
     <!-- Datos de ejemplo hasta crear estas secciones -->
@@ -335,7 +335,7 @@
     <string name="peso_actual_meta">Ahora %1$s kg · meta %2$s kg</string>
     <string name="sesiones_de">%1$d de %2$d sesiones</string>
     <string name="sesiones_hechas">%1$d sesiones</string>
-    <string name="racha_minutos">Racha: %1$d seguidas · %2$d min entrenados</string>
+    <string name="racha_minutos">Racha: %1$d seguidas · %2$s entrenados</string>
     <string name="sin_perfil_progreso">Responde las preguntas de Rutinas para seguir tu constancia.</string>
     <string name="sesiones_semana_descripcion">Sesiones por semana; tu meta es %1$d.</string>
     <string name="dia_hecho">%1$s, entrenaste</string>
@@ -349,10 +349,43 @@
     <string name="hoy_toca_titulo">Hoy toca</string>
     <string name="marcar_hecho">Marcar como hecho</string>
     <string name="hecho_hoy">Hecho hoy</string>
-    <string name="hecho_detalle">Hecho · %1$d min sumados a tu progreso</string>
+    <string name="hecho_detalle">Hecho · %1$s sumados a tu progreso</string>
     <string name="hecho_inicio">Hecho · %1$s</string>
     <!-- Comida -->
+    <!-- Reporte -->
+    <string name="crear_reporte">Crear reporte</string>
+    <string name="reporte_detalle">Tu comida, entrenamiento y progreso en PDF o README</string>
+    <string name="reporte_que">Qué incluye</string>
+    <string name="reporte_falta">Elige al menos uno</string>
+    <string name="reporte_fechas">Últimos días</string>
+    <string name="reporte_formato">Formato</string>
+    <string name="pdf">PDF</string>
+    <string name="readme">README</string>
+    <string name="formato_pdf_nota">Con gráficas, para leer o imprimir.</string>
+    <string name="formato_readme_nota">Solo texto, lo más fácil para una IA.</string>
+    <string name="reporte_privacidad">Lleva tu nombre, edad, peso y estatura si los pusiste. Nunca tu apellido, correo ni país. Solo sale del teléfono si lo compartes.</string>
+    <string name="compartir">Compartir</string>
+    <string name="compartir_reporte">Compartir reporte</string>
+    <string name="reporte_guardado">Reporte guardado</string>
+    <string name="reporte_error">No se pudo crear el reporte</string>
+    <!-- Duración y zonas de la rutina -->
+    <string name="horas">Horas</string>
+    <string name="h_corto">h</string>
+    <string name="min_corto">min</string>
+    <string name="cuanto_demora">Cuánto demora</string>
+    <string name="cuanto_demoraste">¿Cuánto demoraste?</string>
+    <string name="duracion_opcional">Opcional. Puedes poner 2 h 30 min, o solo los minutos.</string>
+    <string name="duracion_escribe">Escribe las horas, los minutos o los dos.</string>
+    <string name="duracion_total">En total: %1$s</string>
+    <string name="error_duracion">Debe ser entre 1 min y %1$s</string>
+    <string name="zona_otros">Otros</string>
+    <plurals name="ejercicios_zona">
+        <item quantity="one">%1$d ejercicio</item>
+        <item quantity="many">%1$d ejercicios</item>
+        <item quantity="other">%1$d ejercicios</item>
+    </plurals>
     <string name="comida">Comida</string>
+    <string name="cargando">Cargando</string>
     <string name="deshacer">Deshacer</string>
     <string name="snack_manana">Snack de la mañana</string>
     <string name="snack_tarde">Snack de la tarde</string>

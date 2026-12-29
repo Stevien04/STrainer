@@ -40,6 +40,12 @@ final class Formato {
 
     static String mayuscula(String texto) { return texto.isEmpty() ? texto : texto.substring(0, 1).toUpperCase(ES) + texto.substring(1); }
 
+    /** 150 → «2 h 30 min», 120 → «2 h», 45 → «45 min». */
+    static String duracion(int minutos) {
+        int h = minutos / 60, m = minutos % 60;
+        return h == 0 ? m + " min" : m == 0 ? h + " h" : h + " h " + m + " min";
+    }
+
     static String letraDia(LocalDate fecha) { return String.valueOf("LMXJVSD".charAt(fecha.getDayOfWeek().getValue() - 1)); }
 
     /** Acepta coma o punto. NaN si no es un número. */

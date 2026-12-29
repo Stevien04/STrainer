@@ -3,6 +3,8 @@ package com.apkgym.app;
 import androidx.annotation.StringRes;
 import com.apkgym.domain.CatalogoAlimentos;
 import com.apkgym.domain.Comida;
+import com.apkgym.domain.Consumo;
+import com.apkgym.domain.Eleccion;
 import java.util.Locale;
 
 /** Nombres y formatos de la comida para mostrar. */
@@ -34,6 +36,12 @@ final class TextoComida {
             case PERUANOS: return R.string.cat_peruanos;
             default: return R.string.cat_platos;
         }
+    }
+
+    /** «2 × Mediano, sancochado (44 g)»; una sola porción, o lo pesado, sin el número delante. */
+    static String cuanto(android.content.Context c, Consumo x) {
+        boolean pesado = x.eleccion().filter(Eleccion::conBalanza).isPresent();
+        return pesado || x.porciones() == 1 ? x.porcion() : c.getString(R.string.consumo_cuanto, porciones(x.porciones()), x.porcion());
     }
 
     /** 2240,4 → «2.240» */

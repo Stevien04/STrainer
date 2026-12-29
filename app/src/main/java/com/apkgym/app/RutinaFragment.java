@@ -7,10 +7,12 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import com.apkgym.app.databinding.FilaCatalogoBinding;
+import com.apkgym.app.databinding.FilaZonaBinding;
 import com.apkgym.app.databinding.FragmentRutinaBinding;
 import com.apkgym.domain.Catalogo;
 import com.apkgym.domain.Ejercicio;
 import com.apkgym.domain.Rutina;
+import com.apkgym.domain.Zona;
 import com.apkgym.usecase.ErrorEntreno;
 import com.apkgym.usecase.ResumenEntreno;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -29,6 +31,7 @@ public class RutinaFragment extends Fragment implements ConResumen {
     private RutinaViewModel borrador;
     @Nullable private ResumenEntreno resumen;
     private long id;
+    private CamposDuracion duracion;
 
     public RutinaFragment() { super(R.layout.fragment_rutina); }
 
@@ -51,6 +54,7 @@ public class RutinaFragment extends Fragment implements ConResumen {
         vista.volver.setOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
         vista.nombre.addTextChangedListener(Escucha.alCambiar(() -> vista.campoNombre.setError(null)));
         vista.dias.addOnButtonCheckedListener((g, b, marcado) -> mostrarDias());
+        duracion = new CamposDuracion(vista.duracion, getString(R.string.duracion_opcional));
         vista.agregarEjercicio.setOnClickListener(v -> abrirCatalogo());
         vista.guardarRutina.setOnClickListener(v -> guardar());
         vista.borrarRutina.setOnClickListener(v -> confirmarBorrado());
@@ -75,6 +79,7 @@ public class RutinaFragment extends Fragment implements ConResumen {
     private void cargar(Rutina r) {
         vista.nombre.setText(r.nombre());
         for (DayOfWeek d : r.dias()) vista.dias.check(DIAS[d.getValue() - 1]);
+        r.minutos().ifPresent(duracion::poner);
         borrador.ejercicios.clear();
         borrador.ejercicios.addAll(r.ejercicios());
     }
@@ -88,7 +93,7 @@ public class RutinaFragment extends Fragment implements ConResumen {
     }
 
     private Rutina rutina() {
-        return new Rutina(id, String.valueOf(vista.nombre.getText()), dias(), borrador.ejercicios);
+        return new Rutina(id, String.valueOf(vista.nombre.getText()), dias(), borrador.ejercicios, duracion.minutos());
     }
 
     private void mostrarDias() {
@@ -99,12 +104,22 @@ public class RutinaFragment extends Fragment implements ConResumen {
                 : elegidos == plan ? getString(R.string.dias_iguales, elegidos) : getString(R.string.dias_elegidos, elegidos, plan));
     }
 
+    /** Separados por la parte del cuerpo que trabajan. */
     void mostrarEjercicios() {
         if (vista == null) return;
         vista.ejerciciosTitulo.setText(getString(R.string.ejercicios_n, borrador.ejercicios.size()));
         vista.listaEjercicios.removeAllViews();
-        for (int i = 0; i < borrador.ejercicios.size(); i++) {
-            Ejercicio e = borrador.ejercicios.get(i);
+        for (Zona zona : Zona.de(borrador.ejercicios)) mostrarZona(zona);
+        if (!borrador.ejercicios.isEmpty()) vista.ejerciciosError.setVisibility(View.GONE);
+    }
+
+    private void mostrarZona(Zona zona) {
+        FilaZonaBinding titulo = FilaZonaBinding.inflate(getLayoutInflater(), vista.listaEjercicios, true);
+        int n = zona.posiciones().size();
+        titulo.zonaNombre.setText(TextoEntreno.zona(requireContext(), zona));
+        titulo.zonaCuenta.setText(getResources().getQuantityString(R.plurals.ejercicios_zona, n, n));
+        for (int indice : zona.posiciones()) {
+            Ejercicio e = borrador.ejercicios.get(indice);
             FilaCatalogoBinding fila = FilaCatalogoBinding.inflate(getLayoutInflater(), vista.listaEjercicios, true);
             fila.ejercicioNombre.setText(e.nombre());
             fila.ejercicioDetalle.setText(TextoEntreno.detalle(requireContext(), e));
@@ -113,10 +128,8 @@ public class RutinaFragment extends Fragment implements ConResumen {
                 fila.verTecnica.setContentDescription(getString(R.string.ver_tecnica, base.nombre()));
                 fila.verTecnica.setOnClickListener(v -> verTecnica(base, false));
             });
-            int indice = i;
             fila.getRoot().setOnClickListener(v -> editarEjercicio(indice));
         }
-        if (!borrador.ejercicios.isEmpty()) vista.ejerciciosError.setVisibility(View.GONE);
     }
 
     private void editarEjercicio(int indice) {
@@ -150,6 +163,10 @@ public class RutinaFragment extends Fragment implements ConResumen {
     }
 
     private void guardar() {
+        if (!duracion.admisible()) {
+            vista.duracion.duracionMinutos.requestFocus();
+            return;
+        }
         Rutina r = rutina();
         entreno.guardarRutina(r, errores -> {
             if (vista == null) return;

@@ -56,13 +56,15 @@ public final class Entrenamiento {
 
     public void borrarRutina(long id) { repositorio.borrarRutina(id); }
 
-    /** Marca hecha la rutina de hoy, con los minutos del perfil. Falso si hoy no toca ninguna. */
-    public boolean marcarHecho() {
+    /** Marca hecha la rutina de hoy con lo que suele demorar. Falso si hoy no toca ninguna. */
+    public boolean marcarHecho() { return resumen().map(r -> marcarHecho(r.minutosHoy())).orElse(false); }
+
+    /** Marca hecha la rutina de hoy con lo que demoró de verdad. Falso si hoy no toca ninguna. */
+    public boolean marcarHecho(int minutos) {
         LocalDate hoy = LocalDate.now(reloj);
         Optional<Rutina> rutina = Semana.de(hoy, repositorio.rutinas());
-        Optional<PerfilEntreno> perfil = repositorio.perfil();
-        if (rutina.isEmpty() || perfil.isEmpty()) return false;
-        repositorio.guardar(new Sesion(hoy, rutina.get().nombre(), perfil.get().minutos()));
+        if (rutina.isEmpty() || repositorio.perfil().isEmpty() || !Sesion.minutosValidos(minutos)) return false;
+        repositorio.guardar(new Sesion(hoy, rutina.get().nombre(), minutos));
         return true;
     }
 

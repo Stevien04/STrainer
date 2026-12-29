@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.OptionalInt;
 import java.util.Set;
 
 /** Guarda el entrenamiento en SQLite. Se debe llamar fuera del hilo principal. */
@@ -45,7 +46,8 @@ final class RoomEntrenoRepository implements EntrenoRepository {
         }
         List<Rutina> rutinas = new ArrayList<>();
         for (RutinaFila r : dao.rutinas()) {
-            rutinas.add(new Rutina(r.id, r.nombre, dias(r.dias), porRutina.getOrDefault(r.id, List.of())));
+            rutinas.add(new Rutina(r.id, r.nombre, dias(r.dias), porRutina.getOrDefault(r.id, List.of()),
+                    r.minutos == null ? OptionalInt.empty() : OptionalInt.of(r.minutos)));
         }
         return rutinas;
     }
@@ -55,6 +57,7 @@ final class RoomEntrenoRepository implements EntrenoRepository {
         fila.id = rutina.id();
         fila.nombre = rutina.nombre();
         fila.dias = bits(rutina.dias());
+        fila.minutos = rutina.minutos().isPresent() ? rutina.minutos().getAsInt() : null;
         List<EjercicioFila> ejercicios = new ArrayList<>();
         for (int i = 0; i < rutina.ejercicios().size(); i++) {
             Ejercicio e = rutina.ejercicios().get(i);

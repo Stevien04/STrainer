@@ -15,20 +15,24 @@ import com.apkgym.app.databinding.MacroBinding;
 import com.apkgym.app.databinding.TarjetaComidaDiaBinding;
 import com.apkgym.domain.Comida;
 import com.apkgym.domain.Consumo;
-import com.apkgym.domain.Eleccion;
 import com.apkgym.domain.MetaNutricion;
 import com.apkgym.domain.Nutrientes;
 import com.apkgym.usecase.DiaComida;
 import com.apkgym.usecase.ResumenComida;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.time.LocalDate;
+import java.util.ArrayDeque;
 import java.util.List;
 
 /** La comida del día elegido contra la meta, su semana y el agua que toca tomar hoy. */
 public class ComidaFragment extends Fragment {
     private FragmentComidaBinding vista;
     private ComidaViewModel modelo;
-    private DiaComida dia;
+    /** Lo que está en pantalla; null mientras carga. */
+    @Nullable private DiaComida dia;
+    /** Pasos de la primera carga que faltan. */
+    private final ArrayDeque<Runnable> pasos = new ArrayDeque<>();
+    private int totalPasos;
 
     public ComidaFragment() { super(R.layout.fragment_comida); }
 
@@ -41,13 +45,14 @@ public class ComidaFragment extends Fragment {
         ((LinearLayout.LayoutParams) vista.macroGrasa.getRoot().getLayoutParams()).setMarginEnd(0);
         vista.semanaAnterior.setOnClickListener(v -> moverSemana(-7));
         vista.semanaSiguiente.setOnClickListener(v -> moverSemana(7));
-        modelo.dia().observe(getViewLifecycleOwner(), this::mostrar);
+        dia = null;
+        modelo.dia().observe(getViewLifecycleOwner(), this::recibir);
     }
 
     /** Al entrar en la pestaña se empieza por hoy. */
     @Override public void onCreate(@Nullable Bundle estado) {
         super.onCreate(estado);
-        if (estado == null) new ViewModelProvider(requireActivity()).get(ComidaViewModel.class).elegir(null);
+        if (estado == null) new ViewModelProvider(requireActivity()).get(ComidaViewModel.class).empezarPorHoy();
     }
 
     @Override public void onResume() {
@@ -57,6 +62,7 @@ public class ComidaFragment extends Fragment {
 
     @Override public void onDestroyView() {
         super.onDestroyView();
+        pasos.clear();
         vista = null;
     }
 
@@ -65,16 +71,54 @@ public class ComidaFragment extends Fragment {
         if (d != null) modelo.elegir(d.resumen().fecha().plusDays(dias));
     }
 
-    private void mostrar(DiaComida d) {
-        ResumenComida r = d.resumen();
+    /** La primera vez se arma por partes, con la barra de carga; después solo se redibuja si algo cambió. */
+    private void recibir(@Nullable DiaComida d) {
+        if (d == null || d.equals(dia)) return;
+        boolean primera = dia == null || !pasos.isEmpty();
         dia = d;
+        if (primera) cargarPorPartes(d);
+        else mostrar(d);
+    }
+
+    /** Una parte por vuelta: así la pantalla sigue moviéndose mientras se arma. */
+    private void cargarPorPartes(DiaComida d) {
+        boolean enMarcha = !pasos.isEmpty();
+        pasos.clear();
+        vista.comidas.removeAllViews();
+        pasos.add(() -> mostrarSemana(d));
+        pasos.add(() -> mostrarDia(d));
+        for (Comida c : Comida.values()) pasos.add(() -> mostrarComida(d.resumen(), c));
+        totalPasos = pasos.size();
+        if (!enMarcha) vista.getRoot().post(this::siguientePaso);
+    }
+
+    private void siguientePaso() {
+        if (vista == null || pasos.isEmpty()) return;
+        pasos.remove().run();
+        vista.comidaCarga.setProgressCompat(100 * (totalPasos - pasos.size()) / totalPasos, false);
+        if (!pasos.isEmpty()) {
+            vista.getRoot().post(this::siguientePaso);
+            return;
+        }
+        vista.comidaCarga.setVisibility(View.INVISIBLE);
+        vista.comidaContenido.setAlpha(0);
+        vista.comidaContenido.setVisibility(View.VISIBLE);
+        vista.comidaContenido.animate().alpha(1).setDuration(160);
+    }
+
+    private void mostrar(DiaComida d) {
         mostrarSemana(d);
+        mostrarDia(d);
+        vista.comidas.removeAllViews();
+        for (Comida c : Comida.values()) mostrarComida(d.resumen(), c);
+    }
+
+    private void mostrarDia(DiaComida d) {
+        ResumenComida r = d.resumen();
         vista.tarjetaAgua.setVisibility(d.esHoy() ? View.VISIBLE : View.GONE);
         vista.comidaFecha.setText(Formato.mayuscula(Formato.fecha(r.fecha(), "EEEE, d 'de' MMMM")));
         mostrarMeta(r);
         mostrarAgua(r);
-        vista.comidas.removeAllViews();
-        for (Comida c : Comida.values()) mostrarComida(r, c);
     }
 
     /** Como los entrenamientos: círculo lleno si anotaste comida, con borde si es hoy y falta, gris si no hay nada. */
@@ -186,10 +230,7 @@ public class ComidaFragment extends Fragment {
             FilaConsumoBinding fila = FilaConsumoBinding.inflate(getLayoutInflater(), tarjeta.comidaLista, true);
             Miniaturas.cargarAlimento(requireContext(), consumo.alimento(), fila.consumoFoto);
             fila.consumoNombre.setText(consumo.alimento());
-            boolean pesado = consumo.eleccion().filter(Eleccion::conBalanza).isPresent();
-            String cuanto = pesado || consumo.porciones() == 1 ? consumo.porcion()
-                    : getString(R.string.consumo_cuanto, TextoComida.porciones(consumo.porciones()), consumo.porcion());
-            fila.consumoDetalle.setText(getString(R.string.consumo_detalle, cuanto, Math.round(consumo.nutrientes().proteina())));
+            fila.consumoDetalle.setText(getString(R.string.consumo_detalle, TextoComida.cuanto(requireContext(), consumo), Math.round(consumo.nutrientes().proteina())));
             fila.consumoKcal.setText(TextoComida.kcal(consumo.nutrientes().kcal()));
             fila.getRoot().setOnClickListener(v -> abrirAnotado(consumo, nombre));
         }

@@ -43,11 +43,14 @@ public class EntrenoViewModel extends AndroidViewModel {
         ejecutar(() -> container.entrenamiento.guardarRutina(rutina), aviso);
     }
 
-    /** Marca o desmarca la rutina de hoy. */
-    void hecho(boolean marcar) {
+    /** Marca la rutina de hoy con los minutos que demoró. */
+    void hecho(int minutos) { cambiarHoy(() -> container.entrenamiento.marcarHecho(minutos)); }
+
+    void deshacerHecho() { cambiarHoy(container.entrenamiento::desmarcarHecho); }
+
+    private void cambiarHoy(Runnable cambio) {
         container.segundoPlano.execute(() -> {
-            if (marcar) container.entrenamiento.marcarHecho();
-            else container.entrenamiento.desmarcarHecho();
+            cambio.run();
             resumen.postValue(container.entrenamiento.resumen());
         });
     }

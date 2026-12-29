@@ -31,6 +31,7 @@ public class RoomNutricionRepositoryTest {
             vieja.execSQL("ALTER TABLE consumo DROP COLUMN margen");
             vieja.execSQL("ALTER TABLE consumo DROP COLUMN eleccion");
             vieja.execSQL("INSERT INTO consumo (fecha, comida, alimento, porcion, porciones, kcal, proteina, carbos, grasa) VALUES ('2026-12-20', 'CENA', 'Pizza', '1 porción (107 g)', 1, 285, 12, 36, 10)");
+            vieja.execSQL("ALTER TABLE rutina DROP COLUMN minutos");
             vieja.setVersion(5);
         }
         GymDatabase base = GymDatabase.preparar(c).allowMainThreadQueries().build();
@@ -52,6 +53,7 @@ public class RoomNutricionRepositoryTest {
         try (var vieja = c.openOrCreateDatabase("gym.db", 0, null)) {
             vieja.execSQL("DROP TABLE usuario");
             vieja.execSQL("INSERT INTO perfil (id, alturaMetros, metaKg) VALUES (1, 1.7, 70)");
+            vieja.execSQL("ALTER TABLE rutina DROP COLUMN minutos");
             vieja.setVersion(6);
         }
         GymDatabase base = GymDatabase.preparar(c).allowMainThreadQueries().build();
@@ -77,6 +79,7 @@ public class RoomNutricionRepositoryTest {
         try (var vieja = c.openOrCreateDatabase("gym.db", 0, null)) {
             vieja.execSQL("ALTER TABLE usuario DROP COLUMN pais");
             vieja.execSQL("INSERT INTO usuario (id, nombre, apellido, correo, alturaMetros) VALUES (1, 'Ana', 'Pérez', '', 1.65)");
+            vieja.execSQL("ALTER TABLE rutina DROP COLUMN minutos");
             vieja.setVersion(7);
         }
         GymDatabase base = GymDatabase.preparar(c).allowMainThreadQueries().build();

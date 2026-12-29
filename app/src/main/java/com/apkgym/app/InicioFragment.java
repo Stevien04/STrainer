@@ -147,7 +147,7 @@ public class InicioFragment extends Fragment {
             Rutina hoy = r.hoy().get();
             int n = hoy.ejercicios().size();
             vista.entrenoTitulo.setText(hoy.nombre());
-            String detalle = getResources().getQuantityString(R.plurals.ejercicios_hoy, n, n, r.perfil().minutos());
+            String detalle = getResources().getQuantityString(R.plurals.ejercicios_hoy, n, n, Formato.duracion(r.minutosHoy()));
             vista.entrenoDetalle.setText(r.hechaHoy().isPresent() ? getString(R.string.hecho_inicio, detalle) : detalle);
         } else {
             vista.entrenoTitulo.setText(R.string.descanso);

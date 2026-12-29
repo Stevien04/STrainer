@@ -43,6 +43,10 @@ public class ProgresoFragment extends Fragment {
             if (!marcado) return;
             modelo.cargar(id == R.id.rango_semana ? Rango.SEMANA : id == R.id.rango_mes ? Rango.MES : Rango.TRIMESTRE);
         });
+        vista.tarjetaReporte.setOnClickListener(v -> {
+            if (getChildFragmentManager().findFragmentByTag("reporte") == null)
+                ReporteDialog.con(modelo.rango()).show(getChildFragmentManager(), "reporte");
+        });
         vista.tarjetaPesoProgreso.setOnClickListener(v -> ((MainActivity) requireActivity()).abrirPeso());
 
         EntrenoViewModel entreno = new ViewModelProvider(requireActivity()).get(EntrenoViewModel.class);
@@ -108,7 +112,7 @@ public class ProgresoFragment extends Fragment {
         int hechos = e.hechos().size();
         vista.entrenoCumplido.setText(e.planificados() > 0 ? getString(R.string.sesiones_de, hechos, e.planificados())
                 : getString(R.string.sesiones_hechas, hechos));
-        vista.entrenoRacha.setText(e.hayPerfil() ? getString(R.string.racha_minutos, e.racha(), e.minutos()) : getString(R.string.sin_perfil_progreso));
+        vista.entrenoRacha.setText(e.hayPerfil() ? getString(R.string.racha_minutos, e.racha(), Formato.duracion(e.minutos())) : getString(R.string.sin_perfil_progreso));
         boolean semana = r.rango() == Rango.SEMANA;
         vista.entrenoDias.setVisibility(semana ? View.VISIBLE : View.GONE);
         vista.entrenoBarras.setVisibility(semana ? View.GONE : View.VISIBLE);

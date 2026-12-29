@@ -28,11 +28,14 @@
                 <com.google.android.material.button.MaterialButton android:id="@+id/dia_7" style="@style/Dia" android:contentDescription="@string/domingo" android:text="@string/d" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
             <TextView android:id="@+id/dias_nota" style="@style/Texto.Suave" android:layout_marginTop="8dp" />
+
+            <TextView style="@style/Texto.Etiqueta" android:layout_marginTop="20dp" android:layout_marginBottom="4dp" android:text="@string/cuanto_demora" />
+            <include android:id="@+id/duracion" layout="@layout/campos_duracion" />
         </LinearLayout>
 
         <LinearLayout style="@style/Tarjeta" android:paddingHorizontal="0dp" android:paddingBottom="8dp">
             <TextView android:id="@+id/ejercicios_titulo" style="@style/Texto.Etiqueta" android:layout_marginHorizontal="20dp" android:layout_marginBottom="4dp" />
-            <LinearLayout android:id="@+id/lista_ejercicios" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:showDividers="middle" android:divider="@drawable/separador" />
+            <LinearLayout android:id="@+id/lista_ejercicios" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
             <TextView android:id="@+id/ejercicios_error" style="@style/Texto" android:layout_marginHorizontal="20dp" android:layout_marginTop="4dp" android:text="@string/error_sin_ejercicios" android:textColor="@color/error" android:visibility="gone" />
             <com.google.android.material.button.MaterialButton android:id="@+id/agregar_ejercicio" style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginStart="8dp" android:text="@string/agregar_ejercicio" app:icon="@drawable/ic_mas" app:iconTint="@color/cian_profundo" />
         </LinearLayout>

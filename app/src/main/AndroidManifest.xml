@@ -20,6 +20,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Presta a otra app solo el reporte que se comparte. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.reportes"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/rutas_reportes" />
+        </provider>
         <!-- Los avisos programados se pierden al apagar el teléfono: aquí se vuelven a poner. -->
         <receiver android:name=".AvisosReceiver" android:exported="false">
             <intent-filter>

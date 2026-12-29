@@ -5,4 +5,5 @@
         <TextView android:id="@+id/rutina_hoy" style="@style/Texto.Medio" android:layout_marginStart="8dp" android:text="@string/hoy_toca" android:textColor="@color/cian_profundo" />
     </LinearLayout>
     <TextView android:id="@+id/rutina_dias" style="@style/Texto.Suave" android:layout_marginTop="4dp" />
+    <TextView android:id="@+id/rutina_zonas" style="@style/Texto.Suave" android:layout_marginTop="2dp" />
 </LinearLayout>

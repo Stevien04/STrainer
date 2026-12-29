@@ -39,4 +39,19 @@ public class EntrenoTest {
         assertEquals("la del lunes siguiente", LUNES.plusDays(7), Semana.siguiente(LUNES, List.of(soloLunes)).orElseThrow().fecha());
         assertTrue(Semana.siguiente(LUNES, List.of(new Rutina(3, "Libre", Set.of(), List.of()))).isEmpty());
     }
+
+    @Test public void lasZonasAgrupanPorParteDelCuerpo() {
+        List<Ejercicio> lista = new java.util.ArrayList<>();
+        for (String n : List.of("Sentadilla", "Mi invento", "Press banca", "Dominadas", "Prensa de piernas"))
+            lista.add(new Ejercicio(n, 3, 10, Ejercicio.Medida.REPETICIONES, java.util.OptionalDouble.empty()));
+        assertEquals(List.of(new Zona(java.util.Optional.of(Catalogo.Grupo.PECHO), List.of(2)),
+                new Zona(java.util.Optional.of(Catalogo.Grupo.ESPALDA), List.of(3)),
+                new Zona(java.util.Optional.of(Catalogo.Grupo.PIERNAS), List.of(0, 4)),
+                new Zona(java.util.Optional.empty(), List.of(1))), Zona.de(lista));
+        assertTrue(Zona.de(List.of()).isEmpty());
+    }
+
+    @Test(expected = IllegalArgumentException.class) public void unaRutinaNoDemoraOnceHoras() {
+        new Rutina(0, "Larga", Set.of(), List.of(FLEXIONES), java.util.OptionalInt.of(660));
+    }
 }

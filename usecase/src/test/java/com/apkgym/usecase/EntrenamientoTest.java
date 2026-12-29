@@ -83,4 +83,17 @@ public class EntrenamientoTest {
         entreno.borrarRutina(r.rutinas().get(0).id());
         assertTrue(entreno.resumen().orElseThrow().rutinas().isEmpty());
     }
+
+    @Test public void laSesionGuardaLoQueDemoro() {
+        repo.guardar(PERFIL);
+        repo.guardar(new Rutina(0, "Tirón", Set.of(MONDAY), List.of(DOMINADAS), java.util.OptionalInt.of(150)));
+        assertEquals("lo de la rutina, no lo del perfil", 150, entreno.resumen().get().minutosHoy());
+        assertTrue(entreno.marcarHecho());
+        assertEquals(150, entreno.resumen().get().hechaHoy().get().minutos());
+        assertTrue(entreno.marcarHecho(95));
+        assertEquals(95, entreno.resumen().get().hechaHoy().get().minutos());
+        assertFalse(entreno.marcarHecho(0));
+        assertFalse(entreno.marcarHecho(601));
+        assertEquals("lo que no vale no cambia nada", 95, entreno.resumen().get().hechaHoy().get().minutos());
+    }
 }

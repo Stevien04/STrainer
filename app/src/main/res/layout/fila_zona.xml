@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/Fila" android:paddingHorizontal="20dp" android:paddingTop="16dp" android:paddingBottom="4dp">
+    <TextView android:id="@+id/zona_nombre" style="@style/Texto.Medio" android:layout_width="0dp" android:layout_weight="1" android:accessibilityHeading="true" android:textColor="@color/cian_profundo" android:textSize="16sp" />
+    <TextView android:id="@+id/zona_cuenta" style="@style/Texto.Suave" android:layout_marginStart="12dp" />
+</LinearLayout>

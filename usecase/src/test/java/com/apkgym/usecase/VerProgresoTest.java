@@ -83,4 +83,32 @@ public class VerProgresoTest {
         assertTrue(r.comida().metaKcal().isEmpty());
         assertEquals(0, r.agua().promedioVasos(), 0);
     }
+
+    @Test public void elReporteTraeSoloLasPartesPedidas() {
+        entreno.guardar(new PerfilEntreno(PerfilEntreno.Disciplina.GYM, PerfilEntreno.Nivel.INTERMEDIO, 2, PerfilEntreno.Objetivo.FUERZA, 60));
+        entreno.guardar(new Rutina(0, "Tirón", Set.of(MONDAY), List.of(new Ejercicio("Dominadas", 4, 8, Ejercicio.Medida.REPETICIONES, OptionalDouble.empty()))));
+        entreno.guardar(new Sesion(LUNES, "Tirón", 90));
+        entreno.guardar(new Sesion(LUNES.minusDays(20), "Tirón", 60));
+        var arroz = CatalogoAlimentos.conNombre("Arroz con pollo").orElseThrow();
+        comida.agregar(Consumo.de(LUNES, Comida.CENA, arroz, 1));
+        comida.agregar(Consumo.de(LUNES, Comida.DESAYUNO, arroz, 2));
+        comida.agregar(Consumo.de(LUNES.minusDays(1), Comida.ALMUERZO, arroz, 1));
+        comida.agregar(Consumo.de(LUNES.minusDays(20), Comida.ALMUERZO, arroz, 1));
+        UsuarioRepository nadie = new UsuarioRepository() {
+            @Override public java.util.Optional<com.apkgym.domain.Usuario> usuario() { return java.util.Optional.empty(); }
+            @Override public void guardar(com.apkgym.domain.Usuario u) { }
+        };
+        VerReporte reporte = new VerReporte(peso, entreno, comida, new Nutricion(comida, peso, entreno, reloj), progreso, new DatosUsuario(nadie, peso, comida));
+
+        DatosReporte todo = reporte.ver(Rango.SEMANA, java.util.EnumSet.allOf(DatosReporte.Parte.class));
+        assertEquals(List.of(Comida.ALMUERZO, Comida.DESAYUNO, Comida.CENA), todo.consumos().stream().map(Consumo::comida).toList());
+        assertEquals(List.of(new Sesion(LUNES, "Tirón", 90)), todo.sesiones());
+        assertEquals(1, todo.rutinas().size());
+        assertTrue(todo.ultimoPeso().isEmpty());
+
+        DatosReporte soloComida = reporte.ver(Rango.MES, Set.of(DatosReporte.Parte.COMIDA));
+        assertEquals(4, soloComida.consumos().size());
+        assertTrue(soloComida.rutinas().isEmpty() && soloComida.sesiones().isEmpty());
+        assertTrue(reporte.ver(Rango.MES, Set.of(DatosReporte.Parte.PROGRESO)).consumos().isEmpty());
+    }
 }

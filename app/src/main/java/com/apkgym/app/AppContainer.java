@@ -16,6 +16,7 @@ import com.apkgym.usecase.UsuarioRepository;
 import com.apkgym.usecase.VerBalance;
 import com.apkgym.usecase.VerPeso;
 import com.apkgym.usecase.VerProgreso;
+import com.apkgym.usecase.VerReporte;
 import java.time.Clock;
 import java.util.concurrent.Executor;
 
@@ -33,6 +34,7 @@ final class AppContainer {
     final Nutricion nutricion;
     final VerProgreso verProgreso;
     final DatosUsuario datosUsuario;
+    final VerReporte verReporte;
     final Bienvenida bienvenida;
     final Avisos avisos;
 
@@ -49,6 +51,7 @@ final class AppContainer {
         nutricion = new Nutricion(comida, repositorio, entreno, reloj);
         verProgreso = new VerProgreso(repositorio, entreno, comida, nutricion, reloj);
         datosUsuario = new DatosUsuario(usuario, repositorio, comida);
+        verReporte = new VerReporte(repositorio, entreno, comida, nutricion, verProgreso, datosUsuario);
         avisos = new Avisos(repositorio, entreno, comida, reloj);
         bienvenida = new Bienvenida(usuario, repositorio, entreno);
     }

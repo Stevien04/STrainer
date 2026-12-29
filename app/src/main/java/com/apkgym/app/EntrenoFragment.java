@@ -246,6 +246,7 @@ public class EntrenoFragment extends Fragment {
             fila.rutinaNombre.setText(rutina.nombre());
             fila.rutinaDias.setText(getResources().getQuantityString(R.plurals.ejercicios_rutina, rutina.ejercicios().size(),
                     rutina.ejercicios().size(), TextoEntreno.dias(requireContext(), rutina)));
+            fila.rutinaZonas.setText(TextoEntreno.zonasYDuracion(requireContext(), rutina));
             fila.rutinaHoy.setVisibility(rutina.id() == hoy ? View.VISIBLE : View.GONE);
             fila.getRoot().setOnClickListener(v -> ((MainActivity) requireActivity()).abrirRutina(rutina.id()));
         }
@@ -260,14 +261,18 @@ public class EntrenoFragment extends Fragment {
         boolean hecho = r.hechaHoy().isPresent();
         vista.hoyNombre.setText(rutina.nombre());
         int n = rutina.ejercicios().size();
-        vista.hoyDetalle.setText(hecho ? getString(R.string.hecho_detalle, r.hechaHoy().get().minutos())
-                : getResources().getQuantityString(R.plurals.ejercicios_hoy, n, n, r.perfil().minutos()));
+        vista.hoyDetalle.setText(hecho ? getString(R.string.hecho_detalle, Formato.duracion(r.hechaHoy().get().minutos()))
+                : getResources().getQuantityString(R.plurals.ejercicios_hoy, n, n, Formato.duracion(r.minutosHoy())));
         vista.marcarHecho.setText(hecho ? R.string.deshacer : R.string.marcar_hecho);
         vista.marcarHecho.setIconResource(hecho ? 0 : R.drawable.ic_hecho);
         vista.marcarHecho.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
                 androidx.core.content.ContextCompat.getColor(requireContext(), hecho ? R.color.pista : R.color.cian_profundo)));
         vista.marcarHecho.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), hecho ? R.color.cian_profundo : R.color.sobre_principal));
-        vista.marcarHecho.setOnClickListener(v -> modelo.hecho(!hecho));
+        vista.marcarHecho.setOnClickListener(v -> {
+            if (hecho) modelo.deshacerHecho();
+            else if (getChildFragmentManager().findFragmentByTag("hecho") == null)
+                HechoDialog.con(r.minutosHoy()).show(getChildFragmentManager(), "hecho");
+        });
     }
 
     static Optional<Rutina> buscar(@Nullable ResumenEntreno r, long id) {
