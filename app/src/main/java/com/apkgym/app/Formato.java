@@ -38,7 +38,7 @@ final class Formato {
         return DateTimeFormatter.ofPattern(patron, ES).format(fecha).replace(".", "");
     }
 
-    static String mayuscula(String texto) { return texto.substring(0, 1).toUpperCase(ES) + texto.substring(1); }
+    static String mayuscula(String texto) { return texto.isEmpty() ? texto : texto.substring(0, 1).toUpperCase(ES) + texto.substring(1); }
 
     static String letraDia(LocalDate fecha) { return String.valueOf("LMXJVSD".charAt(fecha.getDayOfWeek().getValue() - 1)); }
 

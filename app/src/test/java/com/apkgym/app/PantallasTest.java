@@ -756,6 +756,22 @@ public class PantallasTest {
         }
     }
 
+    /** Los de un solo músculo cerraban la app al abrirlos. */
+    @Test public void todosLosEjerciciosAbrenSuTecnica() {
+        actividad.abrirRutinas();
+        esperar();
+        actividad.abrirCatalogo(false);
+        esperar();
+        var pantalla = actividad.getSupportFragmentManager().findFragmentById(R.id.contenido).getChildFragmentManager();
+        for (com.apkgym.domain.Catalogo.Base b : com.apkgym.domain.Catalogo.todos()) {
+            TecnicaDialog d = TecnicaDialog.de(b, false);
+            d.showNow(pantalla, "prueba");
+            assertEquals(b.nombre(), b.secundarios().isEmpty() ? View.GONE : View.VISIBLE,
+                    d.requireDialog().findViewById(R.id.tecnica_secundario).getVisibility());
+            d.dismissNow();
+        }
+    }
+
     @Test public void losEjerciciosNuevosTienenSusDosFotos() throws Exception {
         for (String n : List.of("Curl femoral", "Curl femoral acostado", "Curl femoral sentado", "Prensa para femoral",
                 "Tríceps con barra sobre la cabeza", "Tríceps en polea sobre la cabeza")) {
