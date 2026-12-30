@@ -34,6 +34,7 @@ final class TextoComida {
             case DESAYUNOS: return R.string.cat_desayunos;
             case ENSALADAS: return R.string.cat_ensaladas;
             case PERUANOS: return R.string.cat_peruanos;
+            case SOPAS: return R.string.cat_sopas;
             default: return R.string.cat_platos;
         }
     }

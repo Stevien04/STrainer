@@ -8,6 +8,7 @@ import com.apkgym.domain.Alimento.Variante;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -19,7 +20,7 @@ import java.util.Optional;
 public final class CatalogoAlimentos {
     private CatalogoAlimentos() { }
 
-    public enum Categoria { DESAYUNOS, PERUANOS, ENSALADAS, PROTEINAS, CEREALES, LEGUMBRES, LACTEOS, FRUTAS, VERDURAS, GRASAS, BEBIDAS, PLATOS }
+    public enum Categoria { DESAYUNOS, PERUANOS, SOPAS, ENSALADAS, PROTEINAS, CEREALES, LEGUMBRES, LACTEOS, FRUTAS, VERDURAS, GRASAS, BEBIDAS, PLATOS }
 
     /** A ojo pero contando piezas; comparando con la mano o una taza; según receta o marca. */
     private static final double PIEZA = 0.1, MANO = 0.15, RECETA = 0.25;
@@ -45,6 +46,22 @@ public final class CatalogoAlimentos {
             Map.entry("Jugo surtido", "frutas"),
             Map.entry("Tamal", "tamales"),
             Map.entry("Buñuelo", "bunuelos picarones"),
+            Map.entry("Caldo de pollo", "sopa dieta sustancia consome"),
+            Map.entry("Caldo de gallina", "sopa"),
+            Map.entry("Caldo de res", "sopa carne sancochado hueso"),
+            Map.entry("Caldo de cordero", "sopa carnero cabeza caldo blanco"),
+            Map.entry("Caldo de sémola", "sopa"),
+            Map.entry("Caldo de mote", "sopa patasca mondongo pata"),
+            Map.entry("Aguadito de pollo", "sopa caldo arroz"),
+            Map.entry("Sopa a la minuta", "criolla carne fideos"),
+            Map.entry("Sopa de verduras", "caldo"),
+            Map.entry("Chilcano de pescado", "caldo sopa"),
+            Map.entry("Sopa de quinua", "caldo quinoa"),
+            Map.entry("Sopa wantán", "caldo wantan wonton"),
+            Map.entry("Crema de zapallo", "sopa"),
+            Map.entry("Menestrón", "sopa minestrone"),
+            Map.entry("Chairo", "sopa caldo chuno"),
+            Map.entry("Gelatina", "gelatina jalea"),
             Map.entry("Tallarines rojos", "tallarin fideos espagueti"),
             Map.entry("Tallarines verdes", "tallarin fideos espagueti pesto"),
             Map.entry("Ceviche", "cebiche seviche"),
@@ -185,7 +202,10 @@ public final class CatalogoAlimentos {
         n(PLATOS, "Galletas dulces", "galleta", "galletas").uno(10, x(467, 6.1, 68.9, 18.8)).a(l, MANO);
         n(PLATOS, "Helado", "bola", "bolas").uno(66, x(207, 3.5, 23.6, 11)).a(l, MANO);
         l.addAll(Desayunos.todos());
+        n(PLATOS, "Gelatina", "vaso", "vasos").formas(CUANTA, new String[]{"Vaso chico", "Vaso mediano", "Vaso grande"}, new double[]{120, 200, 300}, 1)
+                .modos("¿Con azúcar?", "Normal", x(60, 1.2, 14.2, 0), "Light, sin azúcar", x(20, 0.8, 4.2, 0)).a(l, MANO);
         l.addAll(Ensaladas.todas());
+        l.addAll(Sopas.todas());
         l.addAll(PlatosPeruanos.todos(polloAsado()));
         TODOS = Collections.unmodifiableList(l);
     }
@@ -324,7 +344,7 @@ public final class CatalogoAlimentos {
 
     private static final List<String> SNACKS = List.of("Ensalada de frutas", "Plátano", "Manzana", "Mandarina", "Naranja", "Fresas", "Uvas", "Papaya",
             "Piña", "Mango", "Sandía", "Pera", "Arándanos", "Yogur natural", "Yogur griego sin grasa", "Almendras", "Nueces", "Maní tostado",
-            "Barra de proteína", "Batido de proteína con leche", "Granola", "Galletas de arroz", "Queso fresco", "Huevo");
+            "Barra de proteína", "Batido de proteína con leche", "Granola", "Galletas de arroz", "Queso fresco", "Huevo", "Gelatina");
 
     /** Lo que se suele comer entre comidas: primero la fruta. */
     public static List<Alimento> snacks() { return SNACKS.stream().map(s -> conNombre(s).orElseThrow()).toList(); }
@@ -333,21 +353,53 @@ public final class CatalogoAlimentos {
         return TODOS.stream().filter(a -> a.categoria() == categoria).toList();
     }
 
-    /** Por partes del nombre, sin importar tildes ni mayúsculas: «pollo pech» encuentra la pechuga. Primero el nombre más corto. */
+    /** Por partes del nombre, sin importar tildes ni mayúsculas: «pollo pech» encuentra la pechuga. Primero el nombre más corto; al final, los que coinciden por una opción. */
     public static List<Alimento> buscar(String texto) {
-        String[] palabras = Catalogo.plano(texto).trim().split("\\s+");
-        return TODOS.stream().filter(a -> {
-            String nombre = Catalogo.plano(a.nombre() + " " + TAMBIEN.getOrDefault(a.nombre(), "")
-                    // «adobo de pollo»: en los platos, la carne es una opción y no está en el nombre.
-                    + (palabras.length > 1 && a.categoria() == PERUANOS ? " " + String.join(" ", a.modos()) : ""));
-            for (String p : palabras) if (!nombre.contains(p) && !(palabras.length > 1 && VACIAS.contains(p))) return false;
-            return true;
-        }).sorted(Comparator.comparingInt(a -> a.nombre().length())).toList();
+        String[] palabras = Catalogo.plano(texto).split("\\s+");
+        boolean varias = palabras.length > 1;
+        List<Alimento> encontrados = new ArrayList<>(), porOpcion = new ArrayList<>();
+        for (Buscable b : Indice.BUSCABLES) {
+            if (tiene(b.nombre, palabras)) encontrados.add(b.alimento);
+            else if (varias && tiene(b.conOpciones, palabras)) porOpcion.add(b.alimento);
+        }
+        encontrados.addAll(porOpcion);
+        return encontrados;
+    }
+
+    /** Un alimento con su texto ya preparado, para no quitar tildes a todo el catálogo con cada letra. */
+    private record Buscable(Alimento alimento, String nombre, String conOpciones) { }
+
+    private static boolean tiene(String donde, String[] palabras) {
+        for (String p : palabras) if (!donde.contains(p) && !(palabras.length > 1 && VACIAS.contains(p))) return false;
+        return true;
+    }
+
+    /** Se prepara una sola vez, la primera que se necesita. */
+    private static final class Indice {
+        static final Map<String, Alimento> POR_NOMBRE = new HashMap<>();
+        static final List<Buscable> BUSCABLES = new ArrayList<>();
+
+        static {
+            for (Alimento a : TODOS) {
+                POR_NOMBRE.putIfAbsent(Catalogo.plano(a.nombre()), a);
+                String nombre = Catalogo.plano(a.nombre() + " " + TAMBIEN.getOrDefault(a.nombre(), ""));
+                BUSCABLES.add(new Buscable(a, nombre, conOpciones(a, nombre)));
+            }
+            BUSCABLES.sort(Comparator.comparingInt(b -> b.alimento.nombre().length()));
+        }
+
+        /** «adobo de pollo», «caldo sin papa»: en los platos eso es una opción y no está en el nombre. */
+        private static String conOpciones(Alimento a, String nombre) {
+            if (a.categoria() != PERUANOS && a.categoria() != SOPAS) return nombre;
+            StringBuilder t = new StringBuilder(nombre).append(' ').append(String.join(" ", a.modos()));
+            if (a.categoria() == SOPAS) for (Forma f : a.formas()) t.append(' ').append(f.nombre());
+            return Catalogo.plano(t.toString());
+        }
     }
 
     public static Optional<Alimento> conNombre(String nombre) {
         String plano = Catalogo.plano(nombre);
-        String buscado = Catalogo.plano(ANTES.getOrDefault(plano, nombre));
-        return TODOS.stream().filter(a -> Catalogo.plano(a.nombre()).equals(buscado)).findFirst();
+        String antes = ANTES.get(plano);
+        return Optional.ofNullable(Indice.POR_NOMBRE.get(antes == null ? plano : Catalogo.plano(antes)));
     }
 }

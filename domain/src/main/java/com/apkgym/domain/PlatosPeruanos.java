@@ -18,24 +18,24 @@ final class PlatosPeruanos {
     private static final List<Tamano> PLATOS = List.of(new Tamano("Plato chico", 0.75), new Tamano("Plato mediano", 1), new Tamano("Plato grande", 1.35));
 
     /* Ingredientes: gramos en el plato mediano. */
-    private static Variante arroz(double g) { return v(g, 130, 2.7, 28.2, 0.3); }
-    private static Variante papa(double g) { return v(g, 86, 1.7, 20, 0.1); }
+    static Variante arroz(double g) { return v(g, 130, 2.7, 28.2, 0.3); }
+    static Variante papa(double g) { return v(g, 86, 1.7, 20, 0.1); }
     private static Variante camote(double g) { return v(g, 76, 1.4, 17.7, 0.1); }
-    private static Variante pasta(double g) { return v(g, 158, 5.8, 30.9, 0.9); }
-    private static Variante frijoles(double g) { return v(g, 132, 8.9, 23.7, 0.5); }
-    private static Variante aceite(double g) { return v(g, 884, 0, 0, 100); }
+    static Variante pasta(double g) { return v(g, 158, 5.8, 30.9, 0.9); }
+    static Variante frijoles(double g) { return v(g, 132, 8.9, 23.7, 0.5); }
+    static Variante aceite(double g) { return v(g, 884, 0, 0, 100); }
     /** Cebolla, tomate, ají y hierbas, ya cocidos. */
-    private static Variante aderezo(double g) { return v(g, 38, 1.3, 8, 0.3); }
+    static Variante aderezo(double g) { return v(g, 38, 1.3, 8, 0.3); }
     private static Variante caldo(double g) { return v(g, 5, 0.6, 0.3, 0.1); }
     private static Variante res(double g) { return v(g, 235, 29.5, 0, 12.5); }
     private static Variante pollo(double g) { return v(g, 205, 25, 0, 11.3); }
-    private static Variante cerdo(double g) { return v(g, 245, 27, 0, 14.5); }
+    static Variante cerdo(double g) { return v(g, 245, 27, 0, 14.5); }
     private static Variante pechuga(double g) { return v(g, 165, 31, 0, 3.6); }
     private static Variante bistec(double g) { return v(g, 243, 27, 0, 14.2); }
-    private static Variante huevo(double g) { return v(g, 143, 12.6, 0.7, 9.5); }
+    static Variante huevo(double g) { return v(g, 143, 12.6, 0.7, 9.5); }
     private static Variante huevoFrito() { return v(46, 196, 13.6, 0.8, 14.8); }
-    private static Variante quesoFresco(double g) { return v(g, 299, 18.1, 3, 23.8); }
-    private static Variante lecheEvaporada(double g) { return v(g, 134, 6.8, 10, 7.6); }
+    static Variante quesoFresco(double g) { return v(g, 299, 18.1, 3, 23.8); }
+    static Variante lecheEvaporada(double g) { return v(g, 134, 6.8, 10, 7.6); }
     private static Variante aceitunas(double g) { return v(g, 115, 0.8, 6.3, 10.7); }
 
     static List<Alimento> todos(Alimento polloAsado) {
@@ -131,7 +131,7 @@ final class PlatosPeruanos {
     }
 
     /** Pares de nombre y guarnición; null si va sin nada. */
-    private static List<Forma> formas(List<Variante> porModo, Object... nombreYGuarnicion) {
+    static List<Forma> formas(List<Variante> porModo, Object... nombreYGuarnicion) {
         List<Forma> hechas = new ArrayList<>();
         for (int i = 0; i < nombreYGuarnicion.length; i += 2) {
             Variante guarnicion = (Variante) nombreYGuarnicion[i + 1];

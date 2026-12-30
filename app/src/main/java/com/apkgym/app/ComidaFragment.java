@@ -21,7 +21,7 @@ import com.apkgym.usecase.DiaComida;
 import com.apkgym.usecase.ResumenComida;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.time.LocalDate;
-import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.List;
 
 /** La comida del día elegido contra la meta, su semana y el agua que toca tomar hoy. */
@@ -30,9 +30,7 @@ public class ComidaFragment extends Fragment {
     private ComidaViewModel modelo;
     /** Lo que está en pantalla; null mientras carga. */
     @Nullable private DiaComida dia;
-    /** Pasos de la primera carga que faltan. */
-    private final ArrayDeque<Runnable> pasos = new ArrayDeque<>();
-    private int totalPasos;
+    private CargaPorPartes carga;
 
     public ComidaFragment() { super(R.layout.fragment_comida); }
 
@@ -46,6 +44,7 @@ public class ComidaFragment extends Fragment {
         vista.semanaAnterior.setOnClickListener(v -> moverSemana(-7));
         vista.semanaSiguiente.setOnClickListener(v -> moverSemana(7));
         dia = null;
+        carga = new CargaPorPartes(vista.comidaCarga, vista.comidaContenido);
         modelo.dia().observe(getViewLifecycleOwner(), this::recibir);
     }
 
@@ -62,7 +61,7 @@ public class ComidaFragment extends Fragment {
 
     @Override public void onDestroyView() {
         super.onDestroyView();
-        pasos.clear();
+        carga.cancelar();
         vista = null;
     }
 
@@ -74,36 +73,20 @@ public class ComidaFragment extends Fragment {
     /** La primera vez se arma por partes, con la barra de carga; después solo se redibuja si algo cambió. */
     private void recibir(@Nullable DiaComida d) {
         if (d == null || d.equals(dia)) return;
-        boolean primera = dia == null || !pasos.isEmpty();
         dia = d;
-        if (primera) cargarPorPartes(d);
-        else mostrar(d);
+        if (carga.lista()) mostrar(d);
+        else cargarPorPartes(d);
     }
 
-    /** Una parte por vuelta: así la pantalla sigue moviéndose mientras se arma. */
     private void cargarPorPartes(DiaComida d) {
-        boolean enMarcha = !pasos.isEmpty();
-        pasos.clear();
-        vista.comidas.removeAllViews();
-        pasos.add(() -> mostrarSemana(d));
+        List<Runnable> pasos = new ArrayList<>();
+        pasos.add(() -> {
+            vista.comidas.removeAllViews();
+            mostrarSemana(d);
+        });
         pasos.add(() -> mostrarDia(d));
         for (Comida c : Comida.values()) pasos.add(() -> mostrarComida(d.resumen(), c));
-        totalPasos = pasos.size();
-        if (!enMarcha) vista.getRoot().post(this::siguientePaso);
-    }
-
-    private void siguientePaso() {
-        if (vista == null || pasos.isEmpty()) return;
-        pasos.remove().run();
-        vista.comidaCarga.setProgressCompat(100 * (totalPasos - pasos.size()) / totalPasos, false);
-        if (!pasos.isEmpty()) {
-            vista.getRoot().post(this::siguientePaso);
-            return;
-        }
-        vista.comidaCarga.setVisibility(View.INVISIBLE);
-        vista.comidaContenido.setAlpha(0);
-        vista.comidaContenido.setVisibility(View.VISIBLE);
-        vista.comidaContenido.animate().alpha(1).setDuration(160);
+        carga.empezar(pasos);
     }
 
     private void mostrar(DiaComida d) {

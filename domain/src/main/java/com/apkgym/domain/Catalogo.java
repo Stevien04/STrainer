@@ -12,10 +12,12 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Comparator;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /** Los ejercicios conocidos, por grupo muscular, para elegir en vez de escribirlos. */
 public final class Catalogo {
@@ -39,6 +41,7 @@ public final class Catalogo {
         }
     }
 
+    private static final Pattern TILDES = Pattern.compile("\\p{M}");
     private static final List<Base> TODOS = new ArrayList<>();
 
     /** Nombres que tuvo un ejercicio en versiones anteriores: las rutinas guardadas los siguen usando. */
@@ -458,8 +461,15 @@ public final class Catalogo {
     /** El del catálogo con ese nombre exacto, si existe. */
     public static Optional<Base> conNombre(String nombre) {
         String plano = plano(nombre);
-        String buscado = plano(ANTES.getOrDefault(plano, nombre));
-        return TODOS.stream().filter(b -> plano(b.nombre()).equals(buscado)).findFirst();
+        String antes = ANTES.get(plano);
+        return Optional.ofNullable(Indice.POR_NOMBRE.get(antes == null ? plano : plano(antes)));
+    }
+
+    /** Los nombres sin tildes, preparados una sola vez, la primera que se necesitan. */
+    private static final class Indice {
+        static final Map<String, Base> POR_NOMBRE = new LinkedHashMap<>();
+
+        static { for (Base b : TODOS) POR_NOMBRE.putIfAbsent(plano(b.nombre()), b); }
     }
 
     static Set<String> conNombreEnIngles() { return INGLES.keySet(); }
@@ -488,8 +498,9 @@ public final class Catalogo {
         List<Base> porNombre = new ArrayList<>(), enIngles = new ArrayList<>();
         if (buscado.isEmpty()) return porNombre;
         String[] palabras = buscado.split("[\\s-]+");
-        for (Base b : TODOS) {
-            String nombre = plano(b.nombre());
+        for (Map.Entry<String, Base> e : Indice.POR_NOMBRE.entrySet()) {
+            Base b = e.getValue();
+            String nombre = e.getKey();
             if (contiene(nombre, palabras)) porNombre.add(b);
             else if (contiene(nombre + " " + INGLES.getOrDefault(b.nombre(), ""), palabras)) enIngles.add(b);
         }
@@ -503,8 +514,8 @@ public final class Catalogo {
     }
 
     public static String plano(String texto) {
-        String sinTildes = Normalizer.normalize(texto == null ? "" : texto, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
-        return sinTildes.toLowerCase(Locale.ROOT).trim();
+        String sinTildes = Normalizer.normalize(texto == null ? "" : texto, Normalizer.Form.NFD);
+        return TILDES.matcher(sinTildes).replaceAll("").toLowerCase(Locale.ROOT).trim();
     }
 
     public static List<Base> todos() { return List.copyOf(TODOS); }

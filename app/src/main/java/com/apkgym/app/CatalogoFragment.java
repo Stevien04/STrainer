@@ -2,11 +2,13 @@ package com.apkgym.app;
 
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ImageView;
 import android.view.inputmethod.InputMethodManager;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.DividerItemDecoration;
 import com.apkgym.app.databinding.FilaCatalogoFotoBinding;
 import com.apkgym.app.databinding.FragmentCatalogoBinding;
 import com.apkgym.domain.Catalogo;
@@ -22,6 +24,8 @@ public class CatalogoFragment extends Fragment implements ConResumen {
     private FragmentCatalogoBinding vista;
     @Nullable private ResumenEntreno resumen;
     private Catalogo.Grupo grupo;
+    private ListaRapida<Catalogo.Base, FilaCatalogoFotoBinding> lista;
+    private boolean buscando;
     private PerfilEntreno.Disciplina disciplina = PerfilEntreno.Disciplina.GYM;
 
     public CatalogoFragment() { super(R.layout.fragment_catalogo); }
@@ -37,6 +41,10 @@ public class CatalogoFragment extends Fragment implements ConResumen {
 
     @Override public void onViewCreated(@NonNull View raiz, @Nullable Bundle estado) {
         vista = FragmentCatalogoBinding.bind(raiz);
+        lista = ListaRapida.en(vista.lista, FilaCatalogoFotoBinding::inflate, this::llenar);
+        DividerItemDecoration separador = new DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL);
+        separador.setDrawable(requireContext().getDrawable(R.drawable.separador));
+        vista.lista.addItemDecoration(separador);
         vista.volver.setOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
         EntrenoViewModel entreno = new ViewModelProvider(requireActivity()).get(EntrenoViewModel.class);
         resumen = entreno.resumen().getValue() == null ? null : entreno.resumen().getValue().orElse(null);
@@ -56,7 +64,6 @@ public class CatalogoFragment extends Fragment implements ConResumen {
             grupo = (Catalogo.Grupo) grupoChips.findViewById(ids.get(0)).getTag();
             vista.buscar.setText(null);
             mostrar();
-            vista.listaScroll.scrollTo(0, 0);
         });
         vista.buscar.addTextChangedListener(Escucha.alCambiar(this::mostrar));
         mostrar();
@@ -92,26 +99,33 @@ public class CatalogoFragment extends Fragment implements ConResumen {
 
     private void mostrar() {
         CharSequence texto = vista.buscar.getText();
-        boolean buscando = texto != null && texto.toString().trim().length() > 0;
-        List<Catalogo.Base> lista = buscando ? Catalogo.buscar(texto.toString()) : Catalogo.de(grupo, disciplina);
+        boolean antes = buscando;
+        buscando = texto != null && texto.toString().trim().length() > 0;
+        List<Catalogo.Base> encontrados = buscando ? Catalogo.buscar(texto.toString()) : Catalogo.de(grupo, disciplina);
 
-        vista.cuenta.setText(getResources().getQuantityString(R.plurals.ejercicios_cuenta, lista.size(), lista.size()));
-        vista.lista.setVisibility(lista.isEmpty() ? View.GONE : View.VISIBLE);
-        vista.sinResultados.setVisibility(lista.isEmpty() ? View.VISIBLE : View.GONE);
-        vista.lista.removeAllViews();
-        for (Catalogo.Base b : lista) {
-            FilaCatalogoFotoBinding fila = FilaCatalogoFotoBinding.inflate(getLayoutInflater(), vista.lista, true);
-            fila.nombre.setText(b.nombre());
-            String equipo = getString(CatalogoDialog.nombreEquipo(b.equipo()));
-            fila.detalle.setText(buscando ? getString(CatalogoDialog.nombreGrupo(b.grupo())) + " · " + equipo : equipo);
-            if (Miniaturas.tiene(b.nombre())) Miniaturas.cargar(requireContext(), b.nombre(), fila.miniatura);
-            else fila.miniatura.setImageResource(R.drawable.ic_ver_tecnica);
-            fila.miniatura.setScaleType(Miniaturas.tiene(b.nombre()) ? android.widget.ImageView.ScaleType.CENTER_CROP : android.widget.ImageView.ScaleType.CENTER);
-            fila.getRoot().setContentDescription(getString(R.string.ver_tecnica, b.nombre()));
-            fila.getRoot().setOnClickListener(v -> {
-                if (getChildFragmentManager().findFragmentByTag("tecnica") == null)
-                    TecnicaDialog.de(b, false).show(getChildFragmentManager(), "tecnica");
-            });
+        vista.cuenta.setText(getResources().getQuantityString(R.plurals.ejercicios_cuenta, encontrados.size(), encontrados.size()));
+        vista.lista.setVisibility(encontrados.isEmpty() ? View.GONE : View.VISIBLE);
+        vista.sinResultados.setVisibility(encontrados.isEmpty() ? View.VISIBLE : View.GONE);
+        if (antes != buscando) lista.mostrar(List.of()); // el detalle cambia aunque salgan los mismos
+        lista.mostrar(encontrados);
+        vista.lista.scrollToPosition(0);
+    }
+
+    private void llenar(FilaCatalogoFotoBinding fila, Catalogo.Base b) {
+        fila.nombre.setText(b.nombre());
+        String equipo = getString(CatalogoDialog.nombreEquipo(b.equipo()));
+        fila.detalle.setText(buscando ? getString(CatalogoDialog.nombreGrupo(b.grupo())) + " · " + equipo : equipo);
+        boolean conFoto = Miniaturas.tiene(b.nombre());
+        fila.miniatura.setScaleType(conFoto ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.CENTER);
+        if (conFoto) Miniaturas.cargar(requireContext(), b.nombre(), fila.miniatura);
+        else {
+            fila.miniatura.setTag(R.id.miniatura, null); // que no llegue la foto de la fila anterior
+            fila.miniatura.setImageResource(R.drawable.ic_ver_tecnica);
         }
+        fila.getRoot().setContentDescription(getString(R.string.ver_tecnica, b.nombre()));
+        fila.getRoot().setOnClickListener(v -> {
+            if (getChildFragmentManager().findFragmentByTag("tecnica") == null)
+                TecnicaDialog.de(b, false).show(getChildFragmentManager(), "tecnica");
+        });
     }
 }

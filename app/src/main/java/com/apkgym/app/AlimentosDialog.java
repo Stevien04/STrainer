@@ -27,6 +27,7 @@ public class AlimentosDialog extends DialogFragment {
     /** Nombre de la categoría, {@link #RECIENTES} o {@link #SNACKS}. */
     private String filtro;
     private List<String> recientes = List.of();
+    private ListaRapida<Alimento, FilaCatalogoFotoBinding> lista;
 
     static AlimentosDialog para(Comida comida) {
         AlimentosDialog d = new AlimentosDialog();
@@ -39,6 +40,8 @@ public class AlimentosDialog extends DialogFragment {
     @NonNull @Override public Dialog onCreateDialog(@Nullable Bundle estado) {
         comida = Comida.valueOf(requireArguments().getString(COMIDA));
         vista = DialogoCatalogoBinding.inflate(getLayoutInflater());
+        lista = ListaRapida.en(vista.listaCatalogo, FilaCatalogoFotoBinding::inflate, this::llenar);
+        vista.sinResultados.setText(R.string.sin_alimentos);
         vista.campoBuscar.setHint(R.string.buscar_alimento);
         ResumenComida r = new ViewModelProvider(requireActivity()).get(ComidaViewModel.class).resumen().getValue();
         if (r != null) recientes = r.recientes();
@@ -54,7 +57,6 @@ public class AlimentosDialog extends DialogFragment {
             filtro = (String) g.findViewById(ids.get(0)).getTag();
             vista.buscar.setText(null);
             mostrar();
-            vista.catalogoScroll.scrollTo(0, 0);
         });
         vista.buscar.addTextChangedListener(Escucha.alCambiar(this::mostrar));
         mostrar();
@@ -83,26 +85,26 @@ public class AlimentosDialog extends DialogFragment {
     private void mostrar() {
         CharSequence texto = vista.buscar.getText();
         boolean buscando = texto != null && texto.toString().trim().length() > 0;
-        List<Alimento> lista;
-        if (buscando) lista = CatalogoAlimentos.buscar(texto.toString());
-        else if (SNACKS.equals(filtro)) lista = CatalogoAlimentos.snacks();
+        List<Alimento> encontrados;
+        if (buscando) encontrados = CatalogoAlimentos.buscar(texto.toString());
+        else if (SNACKS.equals(filtro)) encontrados = CatalogoAlimentos.snacks();
         else if (RECIENTES.equals(filtro)) {
-            lista = new ArrayList<>();
-            for (String n : recientes) CatalogoAlimentos.conNombre(n).ifPresent(lista::add);
-        } else lista = CatalogoAlimentos.de(CatalogoAlimentos.Categoria.valueOf(filtro));
+            encontrados = new ArrayList<>();
+            for (String n : recientes) CatalogoAlimentos.conNombre(n).ifPresent(encontrados::add);
+        } else encontrados = CatalogoAlimentos.de(CatalogoAlimentos.Categoria.valueOf(filtro));
 
-        vista.listaCatalogo.removeAllViews();
-        vista.sinResultados.setText(R.string.sin_alimentos);
-        vista.sinResultados.setVisibility(lista.isEmpty() ? View.VISIBLE : View.GONE);
-        for (Alimento a : lista) {
-            FilaCatalogoFotoBinding fila = FilaCatalogoFotoBinding.inflate(getLayoutInflater(), vista.listaCatalogo, true);
-            Miniaturas.cargarAlimento(requireContext(), a.nombre(), fila.miniatura);
-            fila.nombre.setText(a.nombre());
-            fila.detalle.setText(getString(R.string.alimento_detalle, a.porcion(), TextoComida.kcal(a.nutrientes().kcal())));
-            fila.getRoot().setOnClickListener(v -> {
-                dismiss();
-                PorcionDialog.para(comida, a.nombre()).show(getParentFragmentManager(), "porcion");
-            });
-        }
+        lista.mostrar(encontrados);
+        vista.listaCatalogo.scrollToPosition(0);
+        vista.sinResultados.setVisibility(encontrados.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    private void llenar(FilaCatalogoFotoBinding fila, Alimento a) {
+        Miniaturas.cargarAlimento(requireContext(), a.nombre(), fila.miniatura);
+        fila.nombre.setText(a.nombre());
+        fila.detalle.setText(getString(R.string.alimento_detalle, a.porcion(), TextoComida.kcal(a.nutrientes().kcal())));
+        fila.getRoot().setOnClickListener(v -> {
+            dismiss();
+            PorcionDialog.para(comida, a.nombre()).show(getParentFragmentManager(), "porcion");
+        });
     }
 }

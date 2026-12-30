@@ -163,8 +163,8 @@ public class PantallasTest {
         pulsar(R.id.agregar_ejercicio);
         AlertDialog catalogo = (AlertDialog) ShadowDialog.getLatestDialog();
         assertEquals("en calistenia, primero lo de peso corporal", "Flexiones",
-                ((TextView) ((LinearLayout) catalogo.findViewById(R.id.lista_catalogo)).getChildAt(0).findViewById(R.id.ejercicio_nombre)).getText().toString());
-        ((LinearLayout) catalogo.findViewById(R.id.lista_catalogo)).getChildAt(0).findViewById(R.id.ver_tecnica).performClick();
+                ((TextView) fila(catalogo.findViewById(R.id.lista_catalogo), 0).findViewById(R.id.ejercicio_nombre)).getText().toString());
+        fila(catalogo.findViewById(R.id.lista_catalogo), 0).findViewById(R.id.ver_tecnica).performClick();
         esperar();
         AlertDialog tecnica = (AlertDialog) ShadowDialog.getLatestDialog();
         assertEquals("Trabaja: Pectoral", ((TextView) tecnica.findViewById(R.id.tecnica_principal)).getText().toString());
@@ -174,7 +174,7 @@ public class PantallasTest {
         esperar();
         assertTrue("volver deja el catálogo abierto", catalogo.isShowing());
         ((EditText) catalogo.findViewById(R.id.buscar)).setText("crol");
-        ((LinearLayout) catalogo.findViewById(R.id.lista_catalogo)).getChildAt(0).findViewById(R.id.ver_tecnica).performClick();
+        fila(catalogo.findViewById(R.id.lista_catalogo), 0).findViewById(R.id.ver_tecnica).performClick();
         esperar();
         AlertDialog nado = (AlertDialog) ShadowDialog.getLatestDialog();
         assertEquals("crol tiene GIF", View.VISIBLE, nado.findViewById(R.id.gif_caja).getVisibility());
@@ -185,9 +185,9 @@ public class PantallasTest {
         nado.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
         esperar();
         ((EditText) catalogo.findViewById(R.id.buscar)).setText("dominadas sup");
-        LinearLayout encontrados = catalogo.findViewById(R.id.lista_catalogo);
-        assertEquals(1, encontrados.getChildCount());
-        encontrados.getChildAt(0).performClick();
+        androidx.recyclerview.widget.RecyclerView encontrados = catalogo.findViewById(R.id.lista_catalogo);
+        assertEquals(1, encontrados.getAdapter().getItemCount());
+        fila(encontrados, 0).performClick();
         esperar();
         AlertDialog ventana = (AlertDialog) ShadowDialog.getLatestDialog();
         assertEquals("Dominadas supinas", ((EditText) ventana.findViewById(R.id.ejercicio_nombre)).getText().toString());
@@ -220,7 +220,7 @@ public class PantallasTest {
         assertTrue(actividad.findViewById(R.id.buscar).hasFocus());
         escribir(R.id.buscar, "mariposa");
         assertEquals("1 ejercicio", texto(R.id.cuenta));
-        ((LinearLayout) actividad.findViewById(R.id.lista)).getChildAt(0).performClick();
+        fila(actividad.findViewById(R.id.lista), 0).performClick();
         esperar();
         AlertDialog explorar = (AlertDialog) ShadowDialog.getLatestDialog();
         assertEquals("solo para mirar", View.GONE, explorar.getButton(AlertDialog.BUTTON_NEGATIVE).getVisibility());
@@ -524,7 +524,7 @@ public class PantallasTest {
         esperar();
         AlertDialog alimentos = (AlertDialog) ShadowDialog.getLatestDialog();
         ((EditText) alimentos.findViewById(R.id.buscar)).setText("huevo");
-        ((LinearLayout) alimentos.findViewById(R.id.lista_catalogo)).getChildAt(0).performClick();
+        fila(alimentos.findViewById(R.id.lista_catalogo), 0).performClick();
         esperar();
         AlertDialog porcion = (AlertDialog) ShadowDialog.getLatestDialog();
         porcion.findViewById(R.id.mas).performClick();
@@ -549,8 +549,7 @@ public class PantallasTest {
         comidas.getChildAt(3).performClick();
         esperar();
         AlertDialog snacks = (AlertDialog) ShadowDialog.getLatestDialog();
-        LinearLayout listaSnacks = snacks.findViewById(R.id.lista_catalogo);
-        assertEquals("Ensalada de frutas", ((TextView) listaSnacks.getChildAt(0).findViewById(R.id.nombre)).getText().toString());
+        assertEquals("Ensalada de frutas", ((TextView) fila(snacks.findViewById(R.id.lista_catalogo), 0).findViewById(R.id.nombre)).getText().toString());
         snacks.dismiss();
         esperar();
 
@@ -609,7 +608,7 @@ public class PantallasTest {
         esperar();
         AlertDialog alimentos = (AlertDialog) ShadowDialog.getLatestDialog();
         ((EditText) alimentos.findViewById(R.id.buscar)).setText("huevo");
-        ((LinearLayout) alimentos.findViewById(R.id.lista_catalogo)).getChildAt(0).performClick();
+        fila(alimentos.findViewById(R.id.lista_catalogo), 0).performClick();
         esperar();
         ((AlertDialog) ShadowDialog.getLatestDialog()).getButton(AlertDialog.BUTTON_POSITIVE).performClick();
         esperar();
@@ -798,6 +797,11 @@ public class PantallasTest {
 
     private static String textoDe(AlertDialog d, int id) { return ((TextView) d.findViewById(id)).getText().toString(); }
 
+    private View fila(androidx.recyclerview.widget.RecyclerView lista, int i) {
+        esperar();
+        return lista.findViewHolderForAdapterPosition(i).itemView;
+    }
+
     private void pulsar(int id) { actividad.findViewById(id).performClick(); esperar(); }
 
     private void escribir(int id, String valor) { ((EditText) actividad.findViewById(id)).setText(valor); esperar(); }
@@ -911,5 +915,56 @@ public class PantallasTest {
         new androidx.lifecycle.ViewModelProvider(actividad).get(ComidaViewModel.class).cargar();
         esperar();
         assertSame("si nada cambió no se vuelve a dibujar", primera, comidas.getChildAt(0));
+    }
+
+    @Test public void escribirEnElBuscadorSoloCreaLasFilasQueSeVen() {
+        datosDeReporte();
+        actividad.abrirComida();
+        esperar();
+        ((LinearLayout) actividad.findViewById(R.id.comidas)).getChildAt(0).findViewById(R.id.comida_agregar).performClick();
+        esperar();
+        AlertDialog d = (AlertDialog) ShadowDialog.getLatestDialog();
+        androidx.recyclerview.widget.RecyclerView lista = d.findViewById(R.id.lista_catalogo);
+        ((EditText) d.findViewById(R.id.buscar)).setText("a");
+        esperar();
+        int total = lista.getAdapter().getItemCount();
+        assertTrue("casi todo tiene una a: " + total, total > 80);
+        assertTrue("filas creadas: " + lista.getChildCount(), lista.getChildCount() > 0 && lista.getChildCount() < 15);
+        ((EditText) d.findViewById(R.id.buscar)).setText("arroz chaufa");
+        assertEquals("Arroz chaufa", ((TextView) fila(lista, 0).findViewById(R.id.nombre)).getText().toString());
+        ((EditText) d.findViewById(R.id.buscar)).setText("zzz");
+        esperar();
+        assertEquals(0, lista.getAdapter().getItemCount());
+        assertEquals(View.VISIBLE, d.findViewById(R.id.sin_resultados).getVisibility());
+    }
+
+    @Test public void entrenamientoMuestraLaCargaYLuegoTodo() {
+        lunesConRutina();
+        app().entreno.guardar(new Rutina(0, "Libre", java.util.Set.of(), List.of(new Ejercicio("Press banca", 4, 8, Ejercicio.Medida.REPETICIONES, OptionalDouble.of(60)))));
+        actividad.abrirRutinas();
+        actividad.getSupportFragmentManager().executePendingTransactions();
+        assertEquals(View.INVISIBLE, actividad.findViewById(R.id.entreno_contenido).getVisibility());
+        esperar();
+        assertEquals(View.INVISIBLE, actividad.findViewById(R.id.entreno_carga).getVisibility());
+        assertEquals(View.VISIBLE, actividad.findViewById(R.id.entreno_contenido).getVisibility());
+        assertEquals(View.VISIBLE, actividad.findViewById(R.id.con_perfil).getVisibility());
+        LinearLayout rutinas = actividad.findViewById(R.id.lista_rutinas);
+        assertEquals("una vez cada rutina", 2, rutinas.getChildCount());
+        assertEquals(4, ((LinearLayout) actividad.findViewById(R.id.catalogo_fotos)).getChildCount());
+        View primera = rutinas.getChildAt(0);
+        new androidx.lifecycle.ViewModelProvider(actividad).get(EntrenoViewModel.class).cargar();
+        esperar();
+        assertSame("si nada cambió no se vuelve a dibujar", primera, rutinas.getChildAt(0));
+
+        // Responder otra vez lo mismo vuelve al perfil.
+        pulsar(R.id.tarjeta_perfil);
+        assertEquals(View.VISIBLE, actividad.findViewById(R.id.preguntas).getVisibility());
+        int[] mismas = {0, 1, 1, 2, 2};
+        for (int i : mismas) {
+            ((LinearLayout) actividad.findViewById(R.id.opciones)).getChildAt(i).performClick();
+            esperar();
+        }
+        assertEquals(View.GONE, actividad.findViewById(R.id.preguntas).getVisibility());
+        assertEquals(View.VISIBLE, actividad.findViewById(R.id.con_perfil).getVisibility());
     }
 }

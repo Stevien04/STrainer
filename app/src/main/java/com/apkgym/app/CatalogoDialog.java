@@ -10,14 +10,11 @@ import androidx.fragment.app.DialogFragment;
 import com.apkgym.app.databinding.DialogoCatalogoBinding;
 import com.apkgym.app.databinding.FilaCatalogoBinding;
 import com.apkgym.domain.Catalogo;
-import com.apkgym.domain.Ejercicio;
 import com.apkgym.domain.PerfilEntreno;
 import com.apkgym.usecase.ResumenEntreno;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 /** Elige un ejercicio del catálogo por grupo muscular, o busca por nombre. */
 public class CatalogoDialog extends DialogFragment {
@@ -25,12 +22,15 @@ public class CatalogoDialog extends DialogFragment {
 
     private DialogoCatalogoBinding vista;
     private Catalogo.Grupo grupo;
+    private ListaRapida<Catalogo.Base, FilaCatalogoBinding> lista;
+    private boolean buscando;
     private PerfilEntreno.Disciplina disciplina = PerfilEntreno.Disciplina.GYM;
 
     private RutinaFragment rutina() { return (RutinaFragment) requireParentFragment(); }
 
     @NonNull @Override public Dialog onCreateDialog(@Nullable Bundle estado) {
         vista = DialogoCatalogoBinding.inflate(getLayoutInflater());
+        lista = ListaRapida.en(vista.listaCatalogo, FilaCatalogoBinding::inflate, this::llenar);
         ResumenEntreno r = rutina().resumen();
         if (r != null) disciplina = r.perfil().disciplina();
         grupo = estado == null ? Catalogo.grupoInicial(disciplina) : Catalogo.Grupo.valueOf(estado.getString(GRUPO));
@@ -48,7 +48,6 @@ public class CatalogoDialog extends DialogFragment {
             grupo = (Catalogo.Grupo) grupoChips.findViewById(ids.get(0)).getTag();
             vista.buscar.setText(null);
             mostrar();
-            vista.catalogoScroll.scrollTo(0, 0);
         });
         vista.buscar.addTextChangedListener(Escucha.alCambiar(this::mostrar));
         mostrar();
@@ -75,34 +74,30 @@ public class CatalogoDialog extends DialogFragment {
 
     private void mostrar() {
         CharSequence texto = vista.buscar.getText();
-        boolean buscando = texto != null && texto.toString().trim().length() > 0;
-        List<Catalogo.Base> lista = buscando ? Catalogo.buscar(texto.toString()) : Catalogo.de(grupo, disciplina);
+        boolean antes = buscando;
+        buscando = texto != null && texto.toString().trim().length() > 0;
+        List<Catalogo.Base> encontrados = buscando ? Catalogo.buscar(texto.toString()) : Catalogo.de(grupo, disciplina);
+        if (antes != buscando) lista.mostrar(List.of()); // el detalle cambia aunque salgan los mismos
+        lista.mostrar(encontrados);
+        vista.listaCatalogo.scrollToPosition(0);
+        vista.sinResultados.setVisibility(encontrados.isEmpty() ? View.VISIBLE : View.GONE);
+        vista.listaCatalogo.setVisibility(encontrados.isEmpty() ? View.GONE : View.VISIBLE);
+    }
 
-        Set<String> enRutina = new HashSet<>();
-        for (Ejercicio e : rutina().borrador().ejercicios) enRutina.add(e.nombre());
-
-        vista.listaCatalogo.removeAllViews();
-        for (Catalogo.Base b : lista) {
-            FilaCatalogoBinding fila = FilaCatalogoBinding.inflate(getLayoutInflater(), vista.listaCatalogo, true);
-            fila.verTecnica.setVisibility(View.VISIBLE);
-            fila.verTecnica.setContentDescription(getString(R.string.ver_tecnica, b.nombre()));
-            fila.verTecnica.setOnClickListener(v -> rutina().verTecnica(b, true));
-            fila.ejercicioNombre.setText(b.nombre());
-            String equipo = getString(nombreEquipo(b.equipo()));
-            if (buscando) equipo = getString(nombreGrupo(b.grupo())) + " · " + equipo;
-            if (enRutina.contains(b.nombre())) {
-                fila.ejercicioDetalle.setText(getString(R.string.ya_en_rutina, equipo));
-                fila.ejercicioDetalle.setTextColor(getResources().getColor(R.color.cian_profundo, null));
-            } else {
-                fila.ejercicioDetalle.setText(equipo);
-            }
-            fila.getRoot().setOnClickListener(v -> {
-                dismiss();
-                rutina().nuevoEjercicio(b);
-            });
-        }
-        vista.sinResultados.setVisibility(lista.isEmpty() ? View.VISIBLE : View.GONE);
-        vista.catalogoScroll.setVisibility(lista.isEmpty() ? View.GONE : View.VISIBLE);
+    private void llenar(FilaCatalogoBinding fila, Catalogo.Base b) {
+        fila.verTecnica.setVisibility(View.VISIBLE);
+        fila.verTecnica.setContentDescription(getString(R.string.ver_tecnica, b.nombre()));
+        fila.verTecnica.setOnClickListener(v -> rutina().verTecnica(b, true));
+        fila.ejercicioNombre.setText(b.nombre());
+        String equipo = getString(nombreEquipo(b.equipo()));
+        if (buscando) equipo = getString(nombreGrupo(b.grupo())) + " · " + equipo;
+        boolean yaEsta = rutina().borrador().ejercicios.stream().anyMatch(e -> e.nombre().equals(b.nombre()));
+        fila.ejercicioDetalle.setText(yaEsta ? getString(R.string.ya_en_rutina, equipo) : equipo);
+        fila.ejercicioDetalle.setTextColor(requireContext().getColor(yaEsta ? R.color.cian_profundo : R.color.tinta_suave));
+        fila.getRoot().setOnClickListener(v -> {
+            dismiss();
+            rutina().nuevoEjercicio(b);
+        });
     }
 
     @StringRes static int nombreGrupo(Catalogo.Grupo g) {

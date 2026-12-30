@@ -92,6 +92,26 @@ public class NutricionTest {
         assertEquals("la diferencia es el arroz", 160 * 1.3, conArroz - solo, 0.01);
     }
 
+    @Test public void caldosSinPapaNiFideos() {
+        String[][] pedidos = {{"caldo de semola", "Caldo de sémola"}, {"sopa de semola", "Caldo de sémola"}, {"gelatina", "Gelatina"}, {"caldo de gallina", "Caldo de gallina"},
+                {"dieta de pollo", "Caldo de pollo"}, {"caldo de pollo sin papa", "Caldo de pollo"}, {"patasca", "Caldo de mote"}, {"sopa de pollo", "Caldo de pollo"},
+                {"chilcano", "Chilcano de pescado"}, {"wantan", "Sopa wantán"}, {"menestron", "Menestrón"}, {"zapallo", "Zapallo"}, {"pollo", "Pollo asado"}};
+        for (String[] p : pedidos) assertEquals(p[0], p[1], CatalogoAlimentos.buscar(p[0]).stream().findFirst().map(Alimento::nombre).orElse("nada"));
+        assertEquals(15, CatalogoAlimentos.de(CatalogoAlimentos.Categoria.SOPAS).size());
+        for (Alimento a : CatalogoAlimentos.de(CatalogoAlimentos.Categoria.SOPAS)) {
+            double kcal = a.nutrientes().kcal();
+            assertTrue(a.nombre() + " " + kcal, kcal > 60 && kcal < 700);
+        }
+        Alimento caldo = CatalogoAlimentos.conNombre("Caldo de pollo").orElseThrow();
+        assertEquals("Sin papa ni fideos, una presa, plato mediano (450 g)", caldo.porcion());
+        assertEquals("solo caldo y pollo", 350 * 0.36 + 100 * 2.19, caldo.nutrientes().kcal(), 0.01);
+        assertEquals("la diferencia es la papa", 86, caldo.medir(caldo.inicial().conForma(1)).nutrientes().kcal() - caldo.nutrientes().kcal(), 0.01);
+        assertEquals("solo el caldo", 350 * 0.36, caldo.medir(caldo.inicial().conModo(3)).nutrientes().kcal(), 0.01);
+        Alimento gelatina = CatalogoAlimentos.conNombre("Gelatina").orElseThrow();
+        assertEquals(120, gelatina.nutrientes().kcal(), 0.01);
+        assertEquals(40, gelatina.medir(gelatina.inicial().conModo(1)).nutrientes().kcal(), 0.01);
+    }
+
     @Test public void desayunosConLecheOConAgua() {
         String[][] pedidos = {{"cuaquer", "Cuáquer (avena)"}, {"api", "Api morado"}, {"cañihua", "Cañihua"}, {"canihua", "Cañihua"}, {"kiwicha", "Kiwicha"},
                 {"pan con palta", "Pan con palta"}, {"quinua", "Quinua"}, {"huevo", "Huevo"}, {"chocolate", "Chocolate"}};

@@ -24,7 +24,9 @@ import com.apkgym.domain.PerfilEntreno.Nivel;
 import com.apkgym.domain.PerfilEntreno.Objetivo;
 import com.apkgym.domain.Rutina;
 import com.apkgym.usecase.ResumenEntreno;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Objects;
 import java.util.Optional;
 
 /** La pestaña Rutinas: las preguntas iniciales y luego el perfil con las rutinas de la persona. */
@@ -36,6 +38,7 @@ public class EntrenoFragment extends Fragment {
     private FragmentEntrenoBinding vista;
     private EntrenoViewModel modelo;
     @Nullable private ResumenEntreno resumen;
+    private CargaPorPartes carga;
     private int paso;
     /** Índice de la opción elegida en cada paso; -1 si falta. */
     private int[] respuestas = {-1, -1, -1, -1, -1};
@@ -62,10 +65,12 @@ public class EntrenoFragment extends Fragment {
         vista.nuevaRutina.setOnClickListener(v -> ((MainActivity) requireActivity()).abrirRutina(0));
         vista.tarjetaCatalogo.setOnClickListener(v -> ((MainActivity) requireActivity()).abrirCatalogo(false));
         vista.catalogoBuscar.setOnClickListener(v -> ((MainActivity) requireActivity()).abrirCatalogo(true));
-        mostrarCatalogo();
+        carga = new CargaPorPartes(vista.entrenoCarga, vista.entrenoContenido);
 
         modelo.resumen().observe(getViewLifecycleOwner(), r -> {
-            resumen = r.orElse(null);
+            ResumenEntreno nuevo = r.orElse(null);
+            if (carga.lista() && !editando && Objects.equals(nuevo, resumen)) return; // nada cambió
+            resumen = nuevo;
             mostrar();
         });
         modelo.cargar();
@@ -101,6 +106,7 @@ public class EntrenoFragment extends Fragment {
 
     @Override public void onDestroyView() {
         super.onDestroyView();
+        carga.cancelar();
         vista = null;
     }
 
@@ -111,7 +117,8 @@ public class EntrenoFragment extends Fragment {
         vista.preguntas.setVisibility(preguntas ? View.VISIBLE : View.GONE);
         vista.conPerfil.setVisibility(preguntas ? View.GONE : View.VISIBLE);
         if (preguntas) mostrarPaso(0);
-        else mostrarPerfil(resumen);
+        else if (carga.lista()) mostrarPerfil(resumen);
+        else cargarPorPartes(resumen);
         actualizarAtras();
     }
 
@@ -213,7 +220,9 @@ public class EntrenoFragment extends Fragment {
         modelo.guardarPerfil(perfil, () -> {
             editando = false;
             paso = 0;
-            if (vista != null) vista.getRoot().scrollTo(0, 0);
+            if (vista == null) return;
+            mostrar();
+            vista.getRoot().scrollTo(0, 0);
         });
     }
 
@@ -232,26 +241,43 @@ public class EntrenoFragment extends Fragment {
 
     /* ---------- Perfil y rutinas ---------- */
 
+    /** La primera vez se arma con la barra de carga. */
+    private void cargarPorPartes(ResumenEntreno r) {
+        List<Runnable> pasos = new ArrayList<>();
+        pasos.add(() -> {
+            vista.listaRutinas.removeAllViews();
+            mostrarCabecera(r);
+        });
+        for (Rutina rutina : r.rutinas()) pasos.add(() -> mostrarRutina(r, rutina));
+        pasos.add(this::mostrarCatalogo);
+        carga.empezar(pasos);
+    }
+
     private void mostrarPerfil(ResumenEntreno r) {
+        mostrarCabecera(r);
+        vista.listaRutinas.removeAllViews();
+        for (Rutina rutina : r.rutinas()) mostrarRutina(r, rutina);
+    }
+
+    private void mostrarCabecera(ResumenEntreno r) {
         vista.perfilDisciplina.setText(TextoEntreno.disciplina(r.perfil().disciplina()));
         vista.perfilDetalle.setText(TextoEntreno.perfil(requireContext(), r.perfil()));
 
         mostrarHoy(r);
-        vista.listaRutinas.removeAllViews();
-        long hoy = r.hoy().map(Rutina::id).orElse(-1L);
         int conDia = 0;
-        for (Rutina rutina : r.rutinas()) {
-            conDia += rutina.dias().size();
-            FilaRutinaBinding fila = FilaRutinaBinding.inflate(getLayoutInflater(), vista.listaRutinas, true);
-            fila.rutinaNombre.setText(rutina.nombre());
-            fila.rutinaDias.setText(getResources().getQuantityString(R.plurals.ejercicios_rutina, rutina.ejercicios().size(),
-                    rutina.ejercicios().size(), TextoEntreno.dias(requireContext(), rutina)));
-            fila.rutinaZonas.setText(TextoEntreno.zonasYDuracion(requireContext(), rutina));
-            fila.rutinaHoy.setVisibility(rutina.id() == hoy ? View.VISIBLE : View.GONE);
-            fila.getRoot().setOnClickListener(v -> ((MainActivity) requireActivity()).abrirRutina(rutina.id()));
-        }
+        for (Rutina rutina : r.rutinas()) conDia += rutina.dias().size();
         vista.nuevaNota.setText(r.rutinas().isEmpty() ? getString(R.string.nueva_nota_vacia)
                 : getString(R.string.nueva_nota, conDia, r.perfil().diasPorSemana()));
+    }
+
+    private void mostrarRutina(ResumenEntreno r, Rutina rutina) {
+        FilaRutinaBinding fila = FilaRutinaBinding.inflate(getLayoutInflater(), vista.listaRutinas, true);
+        fila.rutinaNombre.setText(rutina.nombre());
+        fila.rutinaDias.setText(getResources().getQuantityString(R.plurals.ejercicios_rutina, rutina.ejercicios().size(),
+                rutina.ejercicios().size(), TextoEntreno.dias(requireContext(), rutina)));
+        fila.rutinaZonas.setText(TextoEntreno.zonasYDuracion(requireContext(), rutina));
+        fila.rutinaHoy.setVisibility(r.hoy().filter(h -> h.id() == rutina.id()).isPresent() ? View.VISIBLE : View.GONE);
+        fila.getRoot().setOnClickListener(v -> ((MainActivity) requireActivity()).abrirRutina(rutina.id()));
     }
 
     private void mostrarHoy(ResumenEntreno r) {

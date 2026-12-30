@@ -25,8 +25,11 @@
         <!-- Con las respuestas: el perfil y las rutinas -->
         <LinearLayout android:id="@+id/con_perfil" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
             <TextView style="@style/Texto.Titulo" android:layout_marginStart="8dp" android:layout_marginTop="12dp" android:accessibilityHeading="true" android:text="@string/entrenamiento" android:textSize="30sp" />
+            <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/entreno_carga" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="8dp" android:layout_marginTop="8dp" android:contentDescription="@string/cargando" android:max="100" app:indicatorColor="@color/cian_profundo" app:trackColor="@color/pista" app:trackCornerRadius="2dp" app:trackThickness="4dp" />
 
-            <LinearLayout android:id="@+id/tarjeta_perfil" style="@style/Tarjeta.Pulsable" android:layout_marginTop="16dp" android:background="@drawable/fondo_peso" android:paddingHorizontal="0dp" android:paddingBottom="0dp">
+            <LinearLayout android:id="@+id/entreno_contenido" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="invisible">
+
+            <LinearLayout android:id="@+id/tarjeta_perfil" style="@style/Tarjeta.Pulsable" android:layout_marginTop="4dp" android:background="@drawable/fondo_peso" android:paddingHorizontal="0dp" android:paddingBottom="0dp">
                 <TextView style="@style/Texto.SobrePeso" android:layout_marginHorizontal="20dp" android:text="@string/entrenas" android:textSize="13sp" />
                 <TextView android:id="@+id/perfil_disciplina" style="@style/Texto.SobrePeso.Valor" android:layout_marginHorizontal="20dp" android:textSize="30sp" />
                 <TextView android:id="@+id/perfil_detalle" style="@style/Texto.SobrePeso" android:layout_marginHorizontal="20dp" android:layout_marginTop="4dp" android:textSize="15sp" />
@@ -61,6 +64,7 @@
                     <ImageView android:layout_width="22dp" android:layout_height="22dp" android:importantForAccessibility="no" android:src="@drawable/ic_buscar" />
                     <TextView style="@style/Texto.Suave" android:layout_marginStart="12dp" android:text="@string/buscar_placeholder" android:textSize="15sp" />
                 </LinearLayout>
+            </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
